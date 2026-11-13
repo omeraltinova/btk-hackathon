@@ -33,6 +33,7 @@ import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_share_summ
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_spending_pie.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_stat_cards.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_summary_status.dart';
+import 'package:cuzdan_kocu/features/income_expense/presentation/income_expense_entry_button.dart';
 import 'package:cuzdan_kocu/features/notifications/presentation/notifications.dart';
 
 /// Panel tab: the household overview (web: /dashboard, view "overview").
@@ -100,12 +101,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       title: isKid ? 'Cüzdanım' : 'Panel',
       eyebrow: 'Cüzdan Koçu',
       actions: <Widget>[
-        if (isKid)
+        if (isKid) ...<Widget>[
+          const IncomeExpenseEntryButton(),
           IconButton(
             tooltip: 'Hesap',
             icon: const Icon(Icons.person_outline),
             onPressed: () => context.push('/account'),
           ),
+        ],
         const NotificationBell(),
       ],
       body: RefreshIndicator(

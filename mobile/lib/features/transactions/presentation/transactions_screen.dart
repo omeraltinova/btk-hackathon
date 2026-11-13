@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
 import 'package:cuzdan_kocu/core/widgets/app_page_scaffold.dart';
+import 'package:cuzdan_kocu/features/income_expense/presentation/income_expense_entry_button.dart';
 import 'package:cuzdan_kocu/features/transactions/presentation/transaction_actions.dart';
 import 'package:cuzdan_kocu/features/transactions/presentation/transaction_entry_card.dart';
 import 'package:cuzdan_kocu/features/transactions/presentation/transaction_sections.dart';
@@ -16,7 +17,8 @@ class TransactionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isKid = ref.watch(isKidModeProvider);
     return AppPageScaffold(
-      title: 'İşlemler',
+      title: isKid ? 'Hareketler' : 'İşlemler',
+      actions: isKid ? const <Widget>[IncomeExpenseEntryButton()] : null,
       body: RefreshIndicator(
         onRefresh: () => refreshTransactions(context, ref),
         child: ListView(
