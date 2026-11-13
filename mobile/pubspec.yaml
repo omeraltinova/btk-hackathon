@@ -1,0 +1,50 @@
+name: cuzdan_kocu
+description: Cüzdan Koçu — Türk aileleri için proaktif AI finans koçu (mobil).
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management (no codegen).
+  flutter_riverpod: ^2.6.1
+  # Routing.
+  go_router: ^14.8.1
+  # HTTP + SSE streaming against the FastAPI backend.
+  http: ^1.3.0
+  # Turkish number/date rendering.
+  intl: ^0.20.2
+  # Charts (dashboard + in-chat charts).
+  fl_chart: ^0.70.2
+  # Receipt capture / gallery pick.
+  image_picker: ^1.1.2
+  # ZIP/CSV export picking + report downloads.
+  file_picker: ^8.3.7
+  # JWT + active child profile persistence.
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  # Voice coach: recording (STT) and playback (TTS).
+  record: ^7.2.0
+  just_audio: ^0.9.44
+  # Device-level STT/TTS fallbacks (web uses SpeechRecognition/speechSynthesis).
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.2.2
+  # Share monthly summary card / report files.
+  share_plus: ^10.1.4
+  path_provider: ^2.1.5
+  # Chat illustration/receipt images.
+  cached_network_image: ^3.4.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
