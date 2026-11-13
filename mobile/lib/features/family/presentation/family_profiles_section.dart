@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:cuzdan_kocu/core/api/api_exception.dart';
 import 'package:cuzdan_kocu/core/auth/auth_controller.dart';
@@ -114,8 +113,8 @@ class _FamilyProfilesSectionState extends ConsumerState<FamilyProfilesSection> {
       return;
     }
     if (!mounted) return;
+    setState(() => _switchingChildId = null);
     showAppMessage(context, '${child.user.name} profiline geçildi.');
-    context.go('/dashboard');
   }
 
   Future<void> _edit(FamilyMember child) async {
