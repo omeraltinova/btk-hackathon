@@ -1,0 +1,27 @@
+event: message_start
+data: {"type": "message_start", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "role": "assistant"}
+
+event: delta
+data: {"type": "delta", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "content": "GEMINI_API_KEY tanımlı değil; güvenli araç akışıyla yanıtlıyorum. "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "content": ""}
+
+event: tool_call
+data: {"type": "tool_call", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "tool_name": "visualize_spending", "input": {"days": 180, "chart_type": "monthly", "query": "Market harcamamı ay ay göster"}}
+
+event: tool_result
+data: {"type": "tool_result", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "tool_name": "visualize_spending", "result": {"days": 180, "month_count": 7, "target_type": "category", "period_start": "2026-05-17T17:07:38.671749+00:00", "period_end": "2026-11-13T17:07:38.671749+00:00", "transaction_count": 3, "total_amount_formatted": "2.838,25 ₺", "chart": {"type": "monthly", "title": "Market aylık harcama trendi", "subtitle": "05.2026 - 11.2026, toplam 2.838,25 ₺", "data": [{"label": "05.2026", "series": "Market", "value": "0.00", "value_formatted": "0,00 ₺"}, {"label": "06.2026", "series": "Market", "value": "0.00", "value_formatted": "0,00 ₺"}, {"label": "07.2026", "series": "Market", "value": "0.00", "value_formatted": "0,00 ₺"}, {"label": "08.2026", "series": "Market", "value": "0.00", "value_formatted": "0,00 ₺"}, {"label": "09.2026", "series": "Market", "value": "0.00", "value_formatted": "0,00 ₺"}, {"label": "10.2026", "series": "Market", "value": "740.25", "value_formatted": "740,25 ₺"}, {"label": "11.2026", "series": "Market", "value": "2098.00", "value_formatted": "2.098,00 ₺"}], "value_label": "Tutar", "currency": "TRY"}}}
+
+event: delta
+data: {"type": "delta", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "content": "Son 7 ayda aylık değişimi çizdim, toplam "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "content": "2.838,25 ₺, 3 işlem. Grafiği hemen üstünde "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12", "content": "görebilirsin."}
+
+event: done
+data: {"type": "done", "conversation_id": "2e53b472-1ef7-4345-a37f-978cfd623e12"}
+

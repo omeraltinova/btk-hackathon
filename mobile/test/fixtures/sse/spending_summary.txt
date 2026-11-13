@@ -1,0 +1,30 @@
+event: message_start
+data: {"type": "message_start", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "role": "assistant"}
+
+event: delta
+data: {"type": "delta", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "content": "GEMINI_API_KEY tanımlı değil; güvenli araç akışıyla yanıtlıyorum. "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "content": ""}
+
+event: tool_call
+data: {"type": "tool_call", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "tool_name": "get_spending", "input": {"category": "Market", "days": 30}}
+
+event: tool_result
+data: {"type": "tool_result", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "tool_name": "get_spending", "result": {"period_start": "2026-10-14T17:07:38.651291+00:00", "period_end": "2026-11-13T17:07:38.651291+00:00", "period_start_formatted": "14.10.2026", "period_end_formatted": "13.11.2026", "days": 30, "category": "Market", "transaction_count": 2, "total_amount": "2098.00", "total_amount_formatted": "2.098,00 ₺", "latest_transaction_date": "2026-11-12T17:06:25.649163+00:00", "latest_transaction_date_formatted": "12.11.2026", "category_totals": [{"category": "Market", "amount": "2098.00", "amount_formatted": "2.098,00 ₺"}], "budget_envelope": {"slug": "market", "label": "Market zarfı", "category_name": "Market", "budget": "2800.00", "budget_formatted": "2.800,00 ₺", "spent": "2098.00", "spent_formatted": "2.098,00 ₺", "remaining": "702.00", "remaining_formatted": "702,00 ₺", "days_left_in_month": 17, "safe_daily_amount": "41.29", "safe_daily_amount_formatted": "41,29 ₺", "status": "safe", "is_savings_goal": false}, "savings_envelope": {"label": "Birikim zarfı", "budget": "2500.00", "budget_formatted": "2.500,00 ₺", "spent": "1500.00", "spent_formatted": "1.500,00 ₺", "remaining": "1000.00", "remaining_formatted": "1.000,00 ₺"}}}
+
+event: delta
+data: {"type": "delta", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "content": "Market zarfında bu ay 702,00 ₺ kaldı. "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "content": "Ay sonuna 17 gün var; günlük güvenli "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "content": "market harcaman yaklaşık 41,29 ₺. Birikim hedefi "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e", "content": "için 1.000,00 ₺ daha ayırman gerekiyor."}
+
+event: done
+data: {"type": "done", "conversation_id": "438f0fd1-57e5-423c-9f70-ca40c969569e"}
+

@@ -1,0 +1,15 @@
+event: message_start
+data: {"type": "message_start", "conversation_id": "cfd938fe-e2ca-4e6f-a61e-84223e31cf8e", "role": "assistant"}
+
+event: delta
+data: {"type": "delta", "conversation_id": "cfd938fe-e2ca-4e6f-a61e-84223e31cf8e", "content": "Bu işlem verilerini değiştirecek. Onaylıyor musun? Aşağıdaki "}
+
+event: delta
+data: {"type": "delta", "conversation_id": "cfd938fe-e2ca-4e6f-a61e-84223e31cf8e", "content": "kartı onaylarsan devam edeceğim."}
+
+event: approval_required
+data: {"type": "approval_required", "conversation_id": "cfd938fe-e2ca-4e6f-a61e-84223e31cf8e", "approval_id": "approval-1639d7b8-7aad-4071-aec5-b29592858748", "tool_name": "create_envelope_budget", "action_label": "Zarf limiti kaydet", "summary": "Özel zarf zarfı için aylık limit 800,00 ₺ yapılacak.", "details": ["Hazır zarf adıysa mevcut zarf açılır/güncellenir.", "Farklı adsa özel zarf oluşturulur."], "input": {"name": "Özel zarf", "budget_monthly": "800.00"}}
+
+event: done
+data: {"type": "done", "conversation_id": "cfd938fe-e2ca-4e6f-a61e-84223e31cf8e"}
+
