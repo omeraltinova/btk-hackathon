@@ -1,0 +1,43 @@
+name: cuzdan_kocu_mobile
+description: "Cüzdan Koçu mobil istemcisi — Türk aileleri için proaktif finans koçu."
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.6.1
+  # Navigation
+  go_router: ^14.6.2
+  # HTTP + SSE streaming
+  http: ^1.2.2
+  # Turkish number/date formatting
+  intl: ^0.20.1
+  # Charts (Recharts equivalent)
+  fl_chart: ^0.69.2
+  # Persistence (token, active profile, theme, kid mode)
+  shared_preferences: ^2.3.4
+  # Receipt capture (camera / gallery)
+  image_picker: ^1.1.2
+  # Voice coach: microphone recording + TTS playback
+  record: ^6.2.1
+  audioplayers: ^6.1.0
+  permission_handler: ^11.3.1
+  # Temp file locations for audio/exports
+  path_provider: ^2.1.5
+  share_plus: ^10.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
