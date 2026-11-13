@@ -8,6 +8,7 @@ import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
 import 'package:cuzdan_kocu/core/handoff/chat_handoff.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/core/widgets/app_page_scaffold.dart';
+import 'package:cuzdan_kocu/core/widgets/feedback.dart';
 import 'package:cuzdan_kocu/core/widgets/receipt_tape.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_controller.dart';
 import 'package:cuzdan_kocu/features/chat/presentation/chat_composer.dart';
@@ -15,6 +16,10 @@ import 'package:cuzdan_kocu/features/chat/presentation/chat_empty_state.dart';
 import 'package:cuzdan_kocu/features/chat/presentation/chat_message_bubble.dart';
 import 'package:cuzdan_kocu/features/chat/presentation/chat_receipt_picker.dart';
 import 'package:cuzdan_kocu/features/chat/presentation/chat_tools_panel.dart';
+import 'package:cuzdan_kocu/features/voice/application/tts_playback_controller.dart';
+import 'package:cuzdan_kocu/features/voice/application/voice_replies_controller.dart';
+import 'package:cuzdan_kocu/features/voice/application/voice_session_controller.dart';
+import 'package:cuzdan_kocu/features/voice/data/voice_failure.dart';
 import 'package:cuzdan_kocu/features/voice/presentation/voice_composer_controls.dart';
 
 const String _eyebrow = 'Canlı koç';
@@ -75,6 +80,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       chatControllerProvider.select((state) => state.messages),
       (previous, next) => _scrollToEnd(animated: !ref.read(chatControllerProvider).isStreaming),
     );
+    ref.listen<String?>(chatControllerProvider.select((state) => state.readAloudBubbleId), (
+      previous,
+      next,
+    ) {
+      if (next != null) _readAloud(next);
+    });
     final panel = isKid ? _ChatPanel.chat : _panel;
     final suggestions = isKid ? kidChatSuggestions : adultChatSuggestions;
     return AppPageScaffold(
@@ -158,7 +169,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     if (message == null || message.trim().isEmpty) return;
     final controller = ref.read(chatControllerProvider.notifier);
     controller.startNewConversation();
-    unawaited(controller.send(message));
+    unawaited(controller.send(message, readAloud: ref.read(voiceRepliesProvider)));
   }
 
   void _startNewChat() {
@@ -189,6 +200,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             receiptBase64: receipt?.base64,
             receiptFilename: receipt?.filename,
             receiptContentType: receipt?.contentType,
+            readAloud: ref.read(voiceRepliesProvider),
           ),
     );
   }
@@ -213,10 +225,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _removeReceipt() => setState(() => _receipt = null);
 
+  /// A card answered while a voice session is open is spoken by that session, so the
+  /// answer is not read a second time here.
   void _decide(ChatApprovalRequest approval, bool approved) {
+    final spokenBySession = ref.read(voiceSessionProvider).isOpen;
     unawaited(
-      ref.read(chatControllerProvider.notifier).approve(approval.approvalId, approved: approved),
+      ref
+          .read(chatControllerProvider.notifier)
+          .approve(
+            approval.approvalId,
+            approved: approved,
+            readAloud: ref.read(voiceRepliesProvider) && !spokenBySession,
+          ),
     );
+  }
+
+  /// Reads a finished answer aloud, as the web's "Sesli oku" does for typed turns.
+  void _readAloud(String bubbleId) {
+    final bubble = _bubbleWithId(ref.read(chatControllerProvider).messages, bubbleId);
+    if (bubble == null || bubble.isUser || bubble.isError || bubble.text.trim().isEmpty) {
+      return;
+    }
+    unawaited(_playAnswer(bubble.id, bubble.text));
+  }
+
+  ChatBubble? _bubbleWithId(List<ChatBubble> messages, String id) {
+    for (final bubble in messages) {
+      if (bubble.id == id) return bubble;
+    }
+    return null;
+  }
+
+  Future<void> _playAnswer(String messageId, String text) async {
+    try {
+      await ref.read(ttsPlaybackProvider.notifier).playClip(messageId, text);
+    } catch (error) {
+      if (!mounted) return;
+      showAppMessage(context, failureMessage(error, fallback: kTtsFailure), isError: true);
+    }
   }
 
   void _retry() => unawaited(ref.read(chatControllerProvider.notifier).retryLast());

@@ -51,6 +51,7 @@ class ChatState {
     this.error,
     this.toolTrace = const <ChatTraceItem>[],
     this.isLoadingHistory = false,
+    this.readAloudBubbleId,
   });
 
   final List<ChatBubble> messages;
@@ -59,6 +60,10 @@ class ChatState {
   final String? error;
   final List<ChatTraceItem> toolTrace;
   final bool isLoadingHistory;
+
+  /// The newest finished answer that "Sesli oku" should read aloud. Ids are never reused,
+  /// so a stale id does not trigger a second read.
+  final String? readAloudBubbleId;
 
   /// The composer waits while a turn streams or a history load runs.
   bool get isBusy => isStreaming || isLoadingHistory;
@@ -71,6 +76,7 @@ class ChatState {
     bool clearError = false,
     List<ChatTraceItem>? toolTrace,
     bool? isLoadingHistory,
+    String? readAloudBubbleId,
   }) => ChatState(
     messages: messages ?? this.messages,
     conversationId: conversationId ?? this.conversationId,
@@ -78,6 +84,7 @@ class ChatState {
     error: clearError ? null : (error ?? this.error),
     toolTrace: toolTrace ?? this.toolTrace,
     isLoadingHistory: isLoadingHistory ?? this.isLoadingHistory,
+    readAloudBubbleId: readAloudBubbleId ?? this.readAloudBubbleId,
   );
 }
 

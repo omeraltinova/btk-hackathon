@@ -9,6 +9,7 @@ import 'package:cuzdan_kocu/features/chat/application/chat_controller.dart';
 import '../data/pcm_wav.dart';
 import '../data/voice_failure.dart';
 import 'voice_providers.dart';
+import 'voice_replies_controller.dart';
 
 const RecordConfig _kMicConfig = RecordConfig(
   encoder: AudioEncoder.wav,
@@ -67,7 +68,9 @@ class VoiceMicController extends Notifier<VoiceMicPhase> {
     } finally {
       state = VoiceMicPhase.idle;
     }
-    await ref.read(chatControllerProvider.notifier).send(text);
+    await ref
+        .read(chatControllerProvider.notifier)
+        .send(text, readAloud: ref.read(voiceRepliesProvider));
   }
 
   Future<String> _transcribeRecording() async {

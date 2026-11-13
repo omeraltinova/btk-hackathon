@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +7,7 @@ import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/core/widgets/feedback.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_controller.dart';
 
+import '../application/voice_hint_controller.dart';
 import '../application/voice_mic_controller.dart';
 import '../application/voice_session_controller.dart';
 import '../application/voice_session_machine.dart';
@@ -45,6 +48,7 @@ class VoiceMicButton extends ConsumerWidget {
   }
 
   Future<void> _toggle(BuildContext context, WidgetRef ref) async {
+    ref.read(voiceHintProvider.notifier).dismiss();
     try {
       await ref.read(voiceMicProvider.notifier).toggle();
     } catch (error) {
@@ -82,7 +86,7 @@ class VoiceSessionButton extends ConsumerWidget {
         backgroundColor: isActive ? palette.primary.withValues(alpha: 0.1) : null,
         side: isActive ? BorderSide(color: palette.primary) : null,
       ),
-      onPressed: enabled ? () => ref.read(voiceSessionProvider.notifier).toggle() : null,
+      onPressed: enabled ? () => _toggleSession(ref) : null,
       icon: isBusy
           ? const SizedBox.square(
               dimension: 18,
@@ -90,6 +94,12 @@ class VoiceSessionButton extends ConsumerWidget {
             )
           : const Icon(Icons.headphones_outlined),
     );
+  }
+
+  /// Closes the voice tip for good, then opens or closes the session.
+  void _toggleSession(WidgetRef ref) {
+    ref.read(voiceHintProvider.notifier).dismiss();
+    unawaited(ref.read(voiceSessionProvider.notifier).toggle());
   }
 
   String _tooltip(VoiceSessionState session) {

@@ -49,6 +49,7 @@ class ChatController extends Notifier<ChatState> {
     String? receiptBase64,
     String? receiptFilename,
     String? receiptContentType,
+    bool readAloud = false,
   }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || state.isBusy) return;
@@ -58,12 +59,17 @@ class ChatController extends Notifier<ChatState> {
         receiptBase64: receiptBase64,
         receiptFilename: receiptFilename,
         receiptContentType: receiptContentType,
+        readAloud: readAloud,
       ),
     );
   }
 
   /// Answers an approval card (`approval_id` + `approval_decision`).
-  Future<void> approve(String approvalId, {required bool approved}) async {
+  Future<void> approve(
+    String approvalId, {
+    required bool approved,
+    bool readAloud = false,
+  }) async {
     if (state.isBusy) return;
     final status = approved ? ChatApprovalStatus.approved : ChatApprovalStatus.rejected;
     state = state.copyWith(
@@ -76,6 +82,7 @@ class ChatController extends Notifier<ChatState> {
         text: approved ? _approvedText : _rejectedText,
         approvalId: approvalId,
         approvalDecision: approved ? 'approved' : 'rejected',
+        readAloud: readAloud,
       ),
     );
   }
@@ -154,7 +161,7 @@ class ChatController extends Notifier<ChatState> {
         _completeStream(generation, done);
       },
       onDone: () {
-        if (generation == _generation) _finishStream(assistantId);
+        if (generation == _generation) _finishStream(assistantId, readAloud: request.readAloud);
         _completeStream(generation, done);
       },
       cancelOnError: true,
@@ -250,10 +257,15 @@ class ChatController extends Notifier<ChatState> {
     state = state.copyWith(toolTrace: trace);
   }
 
-  void _finishStream(String assistantId) {
+  /// A turn that asked for read-aloud names its finished answer. The chat screen plays it,
+  /// so the chat never depends on the voice feature.
+  void _finishStream(String assistantId, {required bool readAloud}) {
     _updateBubble(assistantId, (bubble) => bubble.copyWith(isStreaming: false));
     _lastRequest = null;
-    state = state.copyWith(isStreaming: false);
+    state = state.copyWith(
+      isStreaming: false,
+      readAloudBubbleId: readAloud ? assistantId : null,
+    );
   }
 
   void _failStream(String assistantId, Object error) {
@@ -366,6 +378,7 @@ class _ChatRequest {
     this.receiptContentType,
     this.approvalId,
     this.approvalDecision,
+    this.readAloud = false,
   });
 
   final String text;
@@ -374,6 +387,7 @@ class _ChatRequest {
   final String? receiptContentType;
   final String? approvalId;
   final String? approvalDecision;
+  final bool readAloud;
 }
 
 final chatControllerProvider = NotifierProvider<ChatController, ChatState>(ChatController.new);

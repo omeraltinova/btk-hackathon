@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/features/chat/presentation/chat_receipt_picker.dart';
 import 'package:cuzdan_kocu/features/voice/presentation/voice_composer_controls.dart';
+import 'package:cuzdan_kocu/features/voice/presentation/voice_composer_footer.dart';
 
 const Duration _hintInterval = Duration(milliseconds: 4200);
 const String _attachLabel = 'Fiş ekle';
@@ -103,6 +104,7 @@ class _ChatComposerState extends State<ChatComposer> {
               ],
             ),
           ),
+        const VoiceHintBubble(),
         DecoratedBox(
           decoration: BoxDecoration(
             color: palette.card,
@@ -114,6 +116,8 @@ class _ChatComposerState extends State<ChatComposer> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
+                const VoiceComposerFooter(),
+                const SizedBox(height: 4),
                 Row(
                   children: <Widget>[
                     TextButton.icon(
