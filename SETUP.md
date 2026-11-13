@@ -196,6 +196,28 @@ make build           # docker compose build
 make down            # docker compose down
 ```
 
+### Mobil Uygulama (Flutter)
+
+Mobil istemci `mobile/` altındadır ve web ile **aynı FastAPI backend'ini** kullanır;
+ayrı sunucu kurulumu gerektirmez. Bağımlılıklar için Flutter 3.47+ yeterlidir:
+
+```bash
+make mobile-install   # flutter pub get
+make mobile-lint      # flutter analyze
+make mobile-test      # flutter test
+make mobile-run       # bağlı cihaz/emülatörde çalıştır
+```
+
+Backend adresi varsayılan olarak Android emülatörde `http://10.0.2.2:8000`,
+iOS simulator ve masaüstünde `http://localhost:8000` olur. Production için:
+
+```bash
+flutter run --dart-define=API_URL=https://api.cuzdan-kocu.app
+```
+
+`mobile/AGENTS.md` notlarına ve `docs/master_plan.md` §12.4 kapsamına bakınız.
+Web bileşeni (`frontend/`) bu eklemelerden etkilenmez.
+
 `make backend` ve `make migrate` host üzerinde çalışır. `.env` hâlâ Docker servis adları olan `postgres` ve `minio` değerlerini kullanıyorsa host komutları hata verebilir. Bu durumda 4b'deki inline override'ları kullanın veya migration için Docker güvenli komutu tercih edin:
 
 ```bash

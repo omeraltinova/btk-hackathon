@@ -541,6 +541,42 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 31. Magic link auth (email-only login, parola yok)
 32. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
 
+### 12.4 Mobil uygulama (Flutter, v0.40)
+
+**29M. Mobil parite hedefi:** `mobile/` altındaki Flutter uygulaması web
+yüzeyindeki tüm kullanıcı özelliklerini taşır: kayıt/giriş + demo hesaplar,
+dashboard (özet, zarflar, grafikler, insight'lar, onboarding, benchmark, ay
+sonu projeksiyonu, aylık özet paylaşım kartı), işlemler (CRUD + düzenleme),
+gelir/gider detay ekranı, fiş yükleme + OCR onayı, hedefler ve zarflar,
+Finans Okulu (hazır + özel ders + TTS + mini quiz), aile yönetimi + profil
+değiştirme (family switch), bildirim merkezi, sohbet (streaming SSE, tool
+izleri, sohbet içi grafik/görsel, onay kartları, sesli koç, geçmiş), hesap
+yönetimi (profil düzenleme, hafıza görüntüleyici, CSV/ZIP dışa aktarma,
+hesap silme) ve çocuk lite mod (`age_status='minor'` sade tema).
+
+**30M. Mobil mimari kurallar:**
+- Mobil istemci aynı FastAPI backend'ini kullanır; yeni endpoint eklenmez,
+  kapsam kuralları (İK-1..İK-18) backend'de zaten zorunlu kılındığı için
+  değişmez.
+- Para yine float değil, tam sayı kuruş (`int` kuruş) veya string Decimal
+  gösterimiyle taşınır; format `1.250,50 ₺` (Bölüm 6).
+- Tüm UI metinleri Türkçe; tarih `gg.aa.yyyy`, saat `HH:mm`.
+- JWT `flutter_secure_storage`'da saklanır; aktif çocuk profili web'deki
+  `active-profile` mekanizmasının mobil karşılığı olarak ayrı tutulur ve
+  `POST /api/family/switch/{child_id}` token'ı ile değiştirilir.
+- Sesli koç: `POST /api/stt` + `POST /api/tts` zinciri ve otomatik dinleme
+  döngüsü (web'deki OpenRouter/kaskad modu); Gemini Live gerçek zamanlı
+  WebSocket oturumu mobil MVP'de bağlanmaz, hata anında web de aynı kaskad
+  zincire düştüğü için özellik paritesi korunur. Provider STT/TTS hatalarında
+  `speech_to_text` / `flutter_tts` cihaz yedekleri devreye girer.
+- Mobil tasarım web tasarım dilini (renk paleti, kart dili, Türkçe ton)
+  korur ama mobil düzen uyarlarır: alt navigasyon çubuğu (BottomNavigation),
+  büyük dokunma hedefleri, tek kolon kart akışı, klavye/scroll ergonomisi;
+  P9 (mobile-first) ilkesi mobil tarafta hayata geçirilir.
+- Web bileşeni korunur ve mevcut davranışı değişmez; mobil ekleme web'i
+  kırmaz.
+
+
 ---
 
 ## 13. Stack
@@ -551,6 +587,10 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 | UI | Tailwind + shadcn/ui | latest |
 | Charts | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
+| Mobil uygulama | Flutter (Dart) | 3.47.x |
+| Mobil state | Riverpod (codegen yok) | 2.x |
+| Mobil grafik | fl_chart | latest |
+| Mobil router | go_router | latest |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
 | Backend pkg manager | uv (lockfile commit) | latest |
@@ -1040,6 +1080,14 @@ cuzdan-kocu/
 ├── seeds/
 │   ├── demo_family.py
 │   └── sample_receipts/
+├── mobile/                          # Flutter mobil istemci (v0.40, §12.4)
+│   ├── lib/
+│   │   ├── main.dart
+│   │   ├── app.dart
+│   │   ├── core/                    # format, sse, api client, session
+│   │   ├── data/                    # models (types.ts karşılığı)
+│   │   └── features/                # auth, dashboard, transactions, chat, ...
+│   └── pubspec.yaml
 └── docs/
     ├── master_plan.md         # bu doküman
     ├── architecture.png
@@ -1186,8 +1234,11 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 13 Kasım 2026
+**v0.40 değişiklikleri:** `mobile/` altına Flutter mobil istemcisi eklendi
+(§12.4): web özellik paritesi, mobil mimari kuralları, sesli koç kaskad
+modu ve çocuk lite mod karşılıkları tanımlandı. Web bileşeni değişmez.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
