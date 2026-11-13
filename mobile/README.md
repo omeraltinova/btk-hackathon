@@ -144,3 +144,6 @@ lib/
 - `flutter analyze` (zero issues), `flutter test` (unit + widget tests under `test/`).
 - `flutter build macos --debug` for a native build check; `flutter run -d macos` against
   a running backend for end-to-end checks.
+- `flutter test integration_test/app_flow_test.dart -d macos` walks every web area on a
+  390x844 phone layout against a running backend with demo data. It prints `SHOTS_DIR`,
+  where the screenshots are written.
