@@ -85,7 +85,13 @@ class _EnvelopesViewState extends ConsumerState<_EnvelopesView> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<String?>(activeScopeProvider, (previous, next) => _resetForScope());
+    ref.listen<String?>(activeScopeProvider, (previous, next) {
+      // A profile switch can reach this listener while another widget builds, and setState
+      // is not allowed there, so the reset waits until the frame has finished.
+      scheduleMicrotask(() {
+        if (mounted) _resetForScope();
+      });
+    });
     final async = ref.watch(envelopeSummaryProvider);
     // A plain Column, not a lazy list: the list is bounded, and every card must be
     // built so the selected one can be scrolled into view.

@@ -9,7 +9,6 @@ import 'package:cuzdan_kocu/core/models/json_readers.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_labels.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_state.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_thread_mapper.dart';
-import 'package:cuzdan_kocu/features/voice/application/voice_session_controller.dart';
 
 export 'package:cuzdan_kocu/features/chat/application/chat_state.dart';
 
@@ -34,7 +33,13 @@ class ChatController extends Notifier<ChatState> {
   @override
   ChatState build() {
     ref.onDispose(() => unawaited(_subscription?.cancel()));
-    ref.listen<String?>(activeScopeProvider, (previous, next) => _onScopeChanged(next));
+    ref.listen<String?>(activeScopeProvider, (previous, next) {
+      // The dashboard watches the scope, so a profile switch can fire inside its build.
+      // Riverpod rejects state writes during a build, so the reset runs right after it.
+      scheduleMicrotask(() {
+        if (ref.mounted) _onScopeChanged(next);
+      });
+    });
     return const ChatState();
   }
 
@@ -200,7 +205,6 @@ class ChatController extends Notifier<ChatState> {
     );
     _updateBubble(assistantId, (bubble) => bubble.copyWith(approval: approval));
     _addTrace(event.toolName, _awaitingApproval);
-    ref.read(voiceSessionProvider.notifier).onApprovalRequired();
   }
 
   void _appendText(String assistantId, String content) {

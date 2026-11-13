@@ -35,6 +35,17 @@ class _ChatSnapshot {
   final String? error;
 }
 
+/// The approval card still waiting for a decision, if any (the newest first).
+String? _pendingApprovalId(ChatState chat) {
+  for (final bubble in chat.messages.reversed) {
+    final approval = bubble.approval;
+    if (approval != null && approval.status == ChatApprovalStatus.pending) {
+      return approval.approvalId;
+    }
+  }
+  return null;
+}
+
 /// The headphones voice session. It uses Gemini Live when the backend mints a token and
 /// the cascade loop (listen -> STT -> chat -> TTS -> listen) otherwise. Any failure while
 /// setting up Live falls back to the cascade silently; toasts are reserved for STT and TTS.
@@ -55,6 +66,14 @@ class VoiceSessionController extends Notifier<VoiceSessionState> {
     ref.listen<bool>(
       chatControllerProvider.select((chat) => chat.isStreaming),
       (_, streaming) => _onChatStreamingChanged(streaming),
+    );
+    // The chat must not call the voice session (that would be a provider cycle), so the
+    // voice session watches the pending approval card instead.
+    ref.listen<String?>(
+      chatControllerProvider.select(_pendingApprovalId),
+      (previous, next) {
+        if (next != null && next != previous) onApprovalRequired();
+      },
     );
     ref.onDispose(_teardown);
     return const VoiceSessionState();
