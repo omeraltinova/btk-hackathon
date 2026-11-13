@@ -1,0 +1,45 @@
+name: cuzdan_kocu_mobile
+description: "Cuzdan Kocu — proactive AI finance coach for Turkish families (Flutter mobile app)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # Networking / API
+  http: ^1.2.2
+  http_parser: ^4.0.2
+  # State management
+  provider: ^6.1.2
+  # Secure token storage + prefs
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.3.2
+  # Formatting (Turkish locale money/dates)
+  intl: ^0.20.2
+  # Fonts (Afacad body + Commissioner display, latin-ext for Turkish)
+  google_fonts: ^6.2.1
+  # Charts (spending breakdown, chat charts)
+  fl_chart: ^0.69.0
+  # Receipt capture + voice notes
+  image_picker: ^1.1.2
+  record: ^6.0.0
+  audioplayers: ^6.1.0
+  # File downloads (exports, reports) + sharing
+  path_provider: ^2.1.4
+  share_plus: ^11.0.0
+  # Deep links for report download fallback
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

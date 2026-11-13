@@ -551,6 +551,7 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 | UI | Tailwind + shadcn/ui | latest |
 | Charts | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
+| Mobile | Flutter (Dart, `mobile/`) | 3.x |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
 | Backend pkg manager | uv (lockfile commit) | latest |
@@ -1186,8 +1187,9 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 13 Kasım 2026
+**v0.40 değişiklikleri:** Flutter mobil istemci eklendi (`mobile/`): web ile aynı FastAPI backend'i kullanır, 13 web ekranının tamamını mobil uyumlu yerleşimle (alt navigasyon, bottom sheet) portreler; web istemcisi korunur. Canlı ses (Gemini Live) mobilde cascade kipiyle (kayıt → STT → sohbet → TTS döngüsü) karşılanır.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
