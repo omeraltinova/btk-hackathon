@@ -12,6 +12,7 @@ Bu rehber, repoyu ilk kez klonlayan birinin yerel ortamda tüm sistemi çalışt
 | **pnpm** | 11+ | `pnpm --version` |
 | **Python** | 3.12.x, 3.13 değil | `python --version` |
 | **uv** | 0.5+ | `uv --version` |
+| **Flutter SDK** | 3.24+ (Dart 3.5+) | `flutter --version` |
 | **Git** | modern sürüm | `git --version` |
 | **make** | opsiyonel | `make --version` |
 
@@ -271,6 +272,7 @@ make lint && make type-check && make test
 15. <http://localhost:9001> MinIO console'u açın.
 16. Tema butonuyla açık/koyu mod geçişini kontrol edin.
 17. Repo kökünden `make test` çalıştırın.
+18. Flutter mobil istemcisini (`mobile/`) doğrulamak için `make mobile-analyze` ve `make mobile-test` çalıştırın; yerel emülatör/simülatör üzerinde başlatmak için `make mobile-run` kullanın (giriş ekranındaki sunucu ikonundan API adresini iOS/macOS için `http://127.0.0.1:8000`, Android emülatör için `http://10.0.2.2:8000` olarak seçebilirsiniz).
 
 ## 9. Sorun Giderme
 

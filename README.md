@@ -351,6 +351,7 @@ Eski bağlantılar otomatik olarak yeni sayfalara yönlendirilir. Örnekler: `/`
 | pnpm | 11.x | `pnpm --version` |
 | Python | 3.12.x | `python --version` |
 | uv | 0.5+ | `uv --version` |
+| Flutter SDK | 3.24+ (mobil uygulama `mobile/` için) | `flutter --version` |
 | Git | modern | `git --version` |
 | make | opsiyonel | `make --version` |
 | ffmpeg | Backend bilgisayarınızda çalışırken Gemini STT için | `ffmpeg -version` |

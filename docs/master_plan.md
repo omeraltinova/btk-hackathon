@@ -533,13 +533,26 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
     rapor görselsiz değil, AI illüstrasyon bölümü atlanarak üretilir. Child ve
     individual kullanıcılar sadece kendi raporunu alır; parent açıkça aile/çocuk
     dahil raporu isterse aile üyeleri rapora katılır.
+29. **Dart ve Flutter Mobil Uygulama (`mobile/`):** Mevcut Next.js web uygulaması
+    (`frontend/`) ve FastAPI backend (`backend/`) aynen korunarak `mobile/` dizini
+    altında %100 özellik eşdeğerliliğine sahip yerel Flutter mobil istemcisi sunulur.
+    Ev bütçesi defteri (`LedgerSheet`, `ReceiptTape`, `CashEnvelope`, `StampLabel`,
+    `BinderHoles`), açık/koyu tema ve `age_status='minor'` otomatik Çocuk Lite Modu
+    mobil ergonomiye (alt gezinme çubuğu, dokunmatik kartlar, çekmece/alt paneller)
+    uyarlanır. Tüm web ekranları (Giriş/Kayıt + 4 gruplu demo hesap seçici, Panel,
+    İşlemler + Tekrarlayan + Fiş OCR, Gelir/Gider Detay, Akıllı Hedefler + Zarflar,
+    Finans Okulu + Haftalık Quiz, Koç Sohbet + SSE + Araç İzi + Grafik/Görsel/DOCX
+    Ekleri + Onay Kartları + Sesli Koç STT/TTS/Oturum + Sohbet Geçmişi, Ebeveyn Aile
+    Modu + Aktif Çocuk Profil Geçişi, Hesap Ayarları + ZIP İndirme + Koç Hafızası,
+    Bildirim Merkezi + 5 sn Geri Al ve Onboarding Turu) aynı FastAPI uç noktalarını
+    ve Türkçe `1.250,50 ₺` / `gg.aa.yyyy` biçimlendirme kurallarını kullanır.
 
 ### 12.3 Stretch (ÖNCE 1–11 bitmeli)
 
-29. Gelişmiş hedef otomasyonu (otomatik katkı eşleştirme, hedef kilidi)
-30. Tam quiz modu ve kalıcı öğrenme ilerlemesi
-31. Magic link auth (email-only login, parola yok)
-32. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
+30. Gelişmiş hedef otomasyonu (otomatik katkı eşleştirme, hedef kilidi)
+31. Tam quiz modu ve kalıcı öğrenme ilerlemesi
+32. Magic link auth (email-only login, parola yok)
+33. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
 
 ---
 
@@ -547,10 +560,11 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 
 | Katman | Teknoloji | Versiyon |
 |---|---|---|
-| Frontend | Next.js (App Router) | 15.x |
-| UI | Tailwind + shadcn/ui | latest |
-| Charts | Recharts | 2.x |
-| Frontend pkg manager | pnpm | latest |
+| Frontend (Web) | Next.js (App Router) | 15.x |
+| Mobile (iOS / Android / Desktop) | Dart + Flutter (Material 3 + Custom Ledger Primitives) | 3.x |
+| UI (Web) | Tailwind + shadcn/ui | latest |
+| Charts | Recharts (Web) / Custom Canvas & Interactive Charts (Flutter) | 2.x |
+| Frontend pkg manager | pnpm (Web) / flutter pub (Mobile) | latest |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
 | Backend pkg manager | uv (lockfile commit) | latest |
@@ -1186,8 +1200,14 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
+**Doküman versiyonu:** 0.40
 **Son güncelleme:** 18 Mayıs 2026
+**v0.40 değişiklikleri:** Mevcut Next.js web istemcisi (`frontend/`) ve FastAPI
+backend (`backend/`) korunarak `mobile/` dizini altında Dart ve Flutter mobil
+uygulaması eklendi (§12.2 madde 29, §13 Stack). Ev bütçesi defteri tasarım dili
+(`defter sayfası`, `fiş`, `zarf`, `kaşe`, açık/koyu tema ve `age_status='minor'`
+Çocuk Lite Modu) mobil gezinme ve dokunmatik ergonomiye uyarlandı; web'deki tüm
+yüzeyler ve akışlar birebir mobilde de desteklenir.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
