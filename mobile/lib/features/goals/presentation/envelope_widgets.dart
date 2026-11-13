@@ -154,6 +154,8 @@ class EnvelopeCreateForm extends StatelessWidget {
               textEditingController: nameController,
               focusNode: nameFocus,
               optionsBuilder: _nameOptions,
+              optionsViewBuilder: (optionsContext, onSelected, options) =>
+                  _NameOptionsView(options: options, onSelected: onSelected),
               fieldViewBuilder: (fieldContext, controller, focusNode, onFieldSubmitted) =>
                   TextField(
                     controller: controller,
@@ -197,6 +199,50 @@ class EnvelopeCreateForm extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: palette.primary),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The suggestion list under the zarf name field. It uses the ledger card colours, because
+/// Material's default list is grey and does not match the cards around it.
+class _NameOptionsView extends StatelessWidget {
+  const _NameOptionsView({required this.options, required this.onSelected});
+
+  final Iterable<String> options;
+  final AutocompleteOnSelected<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        color: palette.card,
+        elevation: 2,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(palette.radius),
+          side: BorderSide(color: palette.primary.withValues(alpha: 0.30)),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 220),
+          child: ListView(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            children: <Widget>[
+              for (final option in options)
+                InkWell(
+                  onTap: () => onSelected(option),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Text(option, style: textTheme.bodyLarge),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
