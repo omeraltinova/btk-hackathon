@@ -7,7 +7,18 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Cuzdan Kocu</string>
+	<string>Cüzdan Koçu</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Fiş fotoğrafını taramak için kamera kullanılır.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Koçla sesli konuşmak için mikrofon kullanılır.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Fiş görselini seçmek için fotoğraf kitaplığına erişilir.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
