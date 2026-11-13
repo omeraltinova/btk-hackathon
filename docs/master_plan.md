@@ -548,6 +548,7 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 | Katman | Teknoloji | Versiyon |
 |---|---|---|
 | Frontend | Next.js (App Router) | 15.x |
+| Mobil istemci (v0.40) | Flutter + Dart; Riverpod (durum), go_router (yönlendirme), `http` + SSE, fl_chart, record/just_audio | Flutter 3.47 stable, Dart 3.13 |
 | UI | Tailwind + shadcn/ui | latest |
 | Charts | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
@@ -572,6 +573,12 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 │ Next.js Frontend (port 3000)                    │
 │  /dashboard  /transactions  /income-expense      │
 │  /goals  /learn  /chat  /family  /account        │
+└──────────────────┬──────────────────────────────┘
+                   │ HTTPS
+┌──────────────────┴──────────────────────────────┐
+│ Flutter mobil istemci (`mobile/`, v0.40)        │
+│  Panel · İşlemler · Hedefler · Koç · Daha        │
+│  aynı /api sözleşmesi, aynı kapsam kuralları     │
 └──────────────────┬──────────────────────────────┘
                    │ HTTPS
 ┌──────────────────▼──────────────────────────────┐
@@ -984,6 +991,7 @@ cuzdan-kocu/
 ├── README.md
 ├── docker-compose.yml
 ├── .env.example
+├── mobile/                    # v0.40: Flutter istemcisi (lib/app, lib/core, lib/features/*)
 ├── frontend/
 │   ├── app/
 │   │   ├── (auth)/login/page.tsx
@@ -1186,8 +1194,17 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 13 Kasım 2026
+**v0.40 değişiklikleri:** Flutter mobil istemci kapsamı eklendi. `mobile/` altındaki Flutter
+(Dart) uygulaması mevcut FastAPI API'sine bağlanır; backend ve Next.js web istemcisi (`frontend/`)
+değişmeden korunur. Web'de bulunan tüm kullanıcı özellikleri (kimlik doğrulama ve demo hesap
+seçici, Panel, İşlemler + fiş tarama, Gelir/Gider detayı, Hedefler ve Zarflar, Finans Okulu,
+AI Koç sohbeti + grafik/görsel/rapor/onay kartları, sohbet geçmişi, sesli koç (STT/TTS ve
+gerçek zamanlı Gemini Live), Aile, Hesap + hafıza + veri dışa aktarma, bildirimler, çocuk lite
+modu) mobilde de bulunur. Tasarım, aynı defter (ledger/fiş/zarf) dilini koruyarak mobil
+ekrana uyarlanır; kurallar (İK-1..İK-18, P1..P10) değişmez. Mobil istemci yeni endpoint veya
+şema eklemez.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
