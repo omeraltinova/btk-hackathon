@@ -9,10 +9,18 @@ import 'common.dart';
 /// bullet/numbered lists, inline code). Instead of pulling a heavy package we
 /// render exactly that subset with full control over ledger styling.
 class SimpleMarkdown extends StatelessWidget {
-  const SimpleMarkdown({super.key, required this.data, this.baseFontSize = 13.5});
+  const SimpleMarkdown({
+    super.key,
+    required this.data,
+    this.baseFontSize = 13.5,
+    this.onLinkTap,
+  });
 
   final String data;
   final double baseFontSize;
+
+  /// Called for markdown links (e.g. `/api/reports/{id}/download`).
+  final void Function(String href)? onLinkTap;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +111,12 @@ class SimpleMarkdown extends StatelessWidget {
     );
   }
 
-  /// Inline rendering with **bold** and *italic* and `code` support.
+  /// Inline rendering with **bold**, *italic*, `code` and link support.
+  /// Report links (`/api/reports/...`) render as tappable download chips via
+  /// [onLinkTap]; other links render as underlined text.
   Widget _inline(String text, LedgerPalette p) {
-    final List<TextSpan> spans = <TextSpan>[];
-    final RegExp pattern = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`');
+    final List<InlineSpan> spans = <InlineSpan>[];
+    final RegExp pattern = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|\[([^\]]+)\]\(([^)]+)\)');
     int cursor = 0;
     for (final RegExpMatch match in pattern.allMatches(text)) {
       if (match.start > cursor) {
@@ -139,6 +149,46 @@ class SimpleMarkdown extends StatelessWidget {
             color: p.primary,
           ),
         ));
+      } else if (match.group(4) != null && match.group(5) != null) {
+        final String label = match.group(4)!;
+        final String href = match.group(5)!;
+        spans.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: onLinkTap == null ? null : () => onLinkTap!(href),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: p.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: p.primary.withValues(alpha: 0.4)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      href.contains('/api/reports') ? Icons.description_outlined : Icons.link,
+                      size: 13,
+                      color: p.primary,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: baseFontSize - 1,
+                        fontWeight: FontWeight.w700,
+                        color: p.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
       }
       cursor = match.end;
     }
@@ -146,7 +196,10 @@ class SimpleMarkdown extends StatelessWidget {
       spans.add(_plain(text.substring(cursor), p));
     }
     return SelectableText.rich(
-      TextSpan(style: TextStyle(fontSize: baseFontSize, color: p.foreground, height: 1.45), children: spans),
+      TextSpan(
+        style: TextStyle(fontSize: baseFontSize, color: p.foreground, height: 1.45),
+        children: spans,
+      ),
     );
   }
 

@@ -29,7 +29,10 @@ mobil dokunma kalıplarına uyarlanmıştır.
   değiştiren araçlar için açık onay), fiş eki, sohbet geçmişi (sürdürme +
   silme)
 - **Sesli koç:** mikrofon kaydı → `/api/stt` transkripsiyon, yanıtlar için
-  `/api/tts` seslendirme (çocuk modunda otomatik açık)
+  `/api/tts` seslendirme (çocuk modunda otomatik açık). Web'in Gemini Live
+  gerçek zamanlı oturumu yerine mobilde her turda kaydet→çöz→yanıtla→oku
+  zinciri kullanılır (web'in OpenRouter modu ve Gemini geri dönüş yoluyla
+  aynı deneyim).
 - **Dersler (Finans Okulu):** hazır ders başlıkları, konu/seviye/süre/örnek/
   quiz/görsel tercihli anlık özel ders, haftanın mini quizi
 - **Aile:** parent-only finans özeti (üye bazlı kategori kırılımı), çocuk

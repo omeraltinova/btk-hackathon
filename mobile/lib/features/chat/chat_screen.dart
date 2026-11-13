@@ -1,11 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/config.dart';
 import '../../core/theme/app_colors.dart';
@@ -380,6 +383,34 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  /// Download an authenticated link (e.g. `/api/reports/{id}/download` DOCX)
+  /// and hand it to the system share sheet.
+  Future<void> _downloadAttachment(BuildContext context, String href) async {
+    try {
+      showToast(context, 'İndiriliyor…');
+      final List<int> bytes;
+      if (href.contains('/api/reports/')) {
+        final String reportId = href.split('/').reversed.take(2).last;
+        bytes = await ref.read(mediaRepoProvider).downloadReport(reportId);
+      } else {
+        bytes = await ref.read(apiClientProvider).download(href).then((r) => r.bodyBytes);
+      }
+      final Directory dir = await getTemporaryDirectory();
+      final String filename = href.contains('/api/reports/')
+          ? 'aylik-koc-raporu-${DateTime.now().millisecondsSinceEpoch}.docx'
+          : href.split('/').last;
+      final File file = File('${dir.path}/$filename');
+      await file.writeAsBytes(bytes);
+      await Share.shareXFiles([XFile(file.path)]);
+    } on ApiException catch (e) {
+      if (context.mounted) showToast(context, e.detail, error: true);
+    } catch (_) {
+      if (context.mounted) {
+        showToast(context, 'İndirilemedi, tekrar dener misin?', error: true);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final LedgerPalette p = context.palette;
@@ -488,7 +519,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SimpleMarkdown(data: bubble.content),
+                SimpleMarkdown(
+                  data: bubble.content,
+                  onLinkTap: (String href) => _downloadAttachment(context, href),
+                ),
                 Align(
                   alignment: Alignment.centerRight,
                   child: InkWell(
