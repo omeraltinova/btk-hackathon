@@ -103,26 +103,26 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
     setState(() => _targetDate = DateTime(picked.year, picked.month, picked.day));
   }
 
-  Future<void> _submit(List<Category> expenses) async {
+  Future<void> _submit(List<Category> options) async {
     setState(() {
       _saving = true;
       _error = null;
     });
-    final message = await _save(expenses);
+    final message = await _save(options);
     if (!mounted) return;
     setState(() => _saving = false);
     if (message != null) Navigator.of(context).pop(message);
   }
 
   /// Validates and saves. Returns the success message, or null after setting [_error].
-  Future<String?> _save(List<Category> expenses) async {
+  Future<String?> _save(List<Category> options) async {
     final actions = ref.read(savingGoalActionsProvider);
     try {
       if (_mode == GoalMode.accumulation) {
         await actions.createAccumulation(_accumulationInput());
         return 'Birikim hedefi oluşturuldu.';
       }
-      await actions.createExpenseReduction(_reductionInput(expenses));
+      await actions.createExpenseReduction(_reductionInput(options));
       return 'Tasarruf hedefi oluşturuldu.';
     } on _GoalInputException catch (error) {
       if (mounted) setState(() => _error = error.message);
@@ -153,8 +153,8 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
     );
   }
 
-  ExpenseReductionGoalInput _reductionInput(List<Category> expenses) {
-    final category = selectedExpenseCategory(expenses, _categoryId);
+  ExpenseReductionGoalInput _reductionInput(List<Category> options) {
+    final category = selectedGoalCategory(options, _categoryId);
     if (category == null) throw const _GoalInputException('Kategori seçmelisin.');
     final percent = parseReductionPercent(_percent.text);
     if (percent == null) throw const _GoalInputException(_percentHint);
@@ -168,8 +168,8 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final categories = ref.watch(goalCategoriesProvider);
-    final expenses = expenseCategoriesFor(categories.value ?? const <Category>[]);
-    final selected = selectedExpenseCategory(expenses, _categoryId);
+    final options = categories.value ?? const <Category>[];
+    final selected = selectedGoalCategory(options, _categoryId);
     final templates = ref.watch(isKidModeProvider) ? kidGoalTemplates : adultGoalTemplates;
     final accumulation = _mode == GoalMode.accumulation;
     final canSubmit = !_saving && (accumulation || selected != null);
@@ -227,7 +227,7 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
           else
             GoalReductionFields(
               categories: categories,
-              expenses: expenses,
+              options: options,
               selectedId: selected?.id,
               percent: _percent,
               onCategoryChanged: (id) => setState(() => _categoryId = id),
@@ -238,7 +238,7 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
           ],
           const SizedBox(height: 18),
           FilledButton.icon(
-            onPressed: canSubmit ? () => _submit(expenses) : null,
+            onPressed: canSubmit ? () => _submit(options) : null,
             icon: Icon(_mode.icon),
             label: const Text('Hedef oluştur'),
           ),

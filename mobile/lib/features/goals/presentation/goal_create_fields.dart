@@ -111,19 +111,19 @@ class GoalAccumulationFields extends StatelessWidget {
   }
 }
 
-/// Tasarruf fields: the expense category, the reduction percentage and the period.
+/// Tasarruf fields: the category, the reduction percentage and the period.
 class GoalReductionFields extends StatelessWidget {
   const GoalReductionFields({
     super.key,
     required this.categories,
-    required this.expenses,
+    required this.options,
     required this.selectedId,
     required this.percent,
     required this.onCategoryChanged,
   });
 
   final AsyncValue<List<Category>> categories;
-  final List<Category> expenses;
+  final List<Category> options;
   final String? selectedId;
   final TextEditingController percent;
   final ValueChanged<String?> onCategoryChanged;
@@ -143,25 +143,25 @@ class GoalReductionFields extends StatelessWidget {
               isExpanded: true,
               value: selectedId,
               items: <DropdownMenuItem<String>>[
-                for (final category in expenses)
+                for (final category in options)
                   DropdownMenuItem<String>(value: category.id, child: Text(category.name)),
               ],
-              onChanged: expenses.isEmpty ? null : onCategoryChanged,
+              onChanged: options.isEmpty ? null : onCategoryChanged,
             ),
           ),
         ),
-        if (categories.isLoading && expenses.isEmpty)
+        if (categories.isLoading && options.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 8),
             child: LinearProgressIndicator(),
           )
-        else if (expenses.isEmpty)
+        else if (options.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               error != null
                   ? goalErrorText(error, 'Kategoriler yüklenemedi.')
-                  : 'Gider kategorisi bulunamadı.',
+                  : 'Kategori bulunamadı.',
               style: textTheme.bodySmall?.copyWith(color: palette.mutedForeground),
             ),
           ),
