@@ -5,17 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cuzdan_kocu/core/api/api_exception.dart';
-import 'package:cuzdan_kocu/core/auth/auth_controller.dart';
 import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
 import 'package:cuzdan_kocu/core/format/date_format.dart';
 import 'package:cuzdan_kocu/core/format/money.dart';
 import 'package:cuzdan_kocu/core/handoff/chat_handoff.dart';
 import 'package:cuzdan_kocu/core/models/finance_models.dart';
 import 'package:cuzdan_kocu/core/models/misc_models.dart';
-import 'package:cuzdan_kocu/core/storage/app_preferences.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/core/widgets/app_page_scaffold.dart';
 import 'package:cuzdan_kocu/core/widgets/feedback.dart';
+import 'package:cuzdan_kocu/core/widgets/onboarding_tour.dart';
 import 'package:cuzdan_kocu/core/widgets/reveal.dart';
 import 'package:cuzdan_kocu/core/widgets/state_views.dart';
 import 'package:cuzdan_kocu/features/dashboard/application/dashboard_calculations.dart';
@@ -27,7 +26,6 @@ import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_goal_rail.
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_hero.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_insight_card.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_kid_badges.dart';
-import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_onboarding_tour.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_projection.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_share_summary.dart';
 import 'package:cuzdan_kocu/features/dashboard/presentation/dashboard_spending_pie.dart';
@@ -46,25 +44,12 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  static const Duration _tourDelay = Duration(milliseconds: 600);
-
   /// Returning to the tab reloads only after this long, so a dialog closing does not refetch.
   static const Duration _returnRefreshAfter = Duration(seconds: 20);
 
   DateTime _lastLoadAt = DateTime.now();
   bool? _wasTickerEnabled;
   bool _refreshingInsights = false;
-  bool _tourScheduled = false;
-  Timer? _tourTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _scheduleTour();
-    });
-  }
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -79,12 +64,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         if (mounted) unawaited(_reload());
       });
     }
-  }
-
-  @override
-  void dispose() {
-    _tourTimer?.cancel();
-    super.dispose();
   }
 
   @override
@@ -111,24 +90,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ],
         const NotificationBell(),
       ],
-      body: RefreshIndicator(
-        onRefresh: _reload,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: summary.when<List<Widget>>(
-            loading: () => const <Widget>[LoadingBlock()],
-            error: (error, _) => <Widget>[
-              ErrorState(message: _loadErrorMessage(error), onRetry: _reload),
-            ],
-            data: (data) => _overview(
-              isKid: isKid,
-              summary: data,
-              transactions: transactions,
-              subscriptions: subscriptions,
-              goals: goals,
-              progress: progress,
-              insights: insights,
+      body: OnboardingTourHost(
+        child: RefreshIndicator(
+          onRefresh: _reload,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            children: summary.when<List<Widget>>(
+              loading: () => const <Widget>[LoadingBlock()],
+              error: (error, _) => <Widget>[
+                ErrorState(message: _loadErrorMessage(error), onRetry: _reload),
+              ],
+              data: (data) => _overview(
+                isKid: isKid,
+                summary: data,
+                transactions: transactions,
+                subscriptions: subscriptions,
+                goals: goals,
+                progress: progress,
+                insights: insights,
+              ),
             ),
           ),
         ),
@@ -238,29 +219,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       _settled(ref.read(dashboardGoalProgressProvider.future)),
       _settled(ref.read(dashboardInsightsProvider.future)),
     ]);
-  }
-
-  void _scheduleTour() {
-    if (_tourScheduled) return;
-    final userId = ref.read(authControllerProvider).identity?.id;
-    if (userId == null || ref.read(isKidModeProvider)) return;
-    final preferences = ref.read(sharedPreferencesProvider);
-    final storageKey = onboardingTourStorageKey(userId);
-    if (preferences.getString(storageKey) != null) return;
-    _tourScheduled = true;
-    _tourTimer = Timer(_tourDelay, () {
-      if (!mounted) return;
-      unawaited(
-        showOnboardingTour(
-          context: context,
-          preferences: preferences,
-          storageKey: storageKey,
-          onOpenRoute: (route) {
-            if (mounted) context.go(route);
-          },
-        ),
-      );
-    });
   }
 
   Future<void> _refreshInsights() async {

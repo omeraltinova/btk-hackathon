@@ -1,14 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
 import 'package:cuzdan_kocu/core/format/text_case.dart';
+import 'package:cuzdan_kocu/core/storage/app_preferences.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 
-/// Where the "seen" flag lives, one per visible user (web: a single localStorage key).
-/// The stored value is `completed` or `skipped`.
-String onboardingTourStorageKey(String userId) => 'cuzdan-kocu.onboarding-tour.$userId';
+/// Where the "seen" flag lives: one key per device, as on the web. The stored value is
+/// `completed` or `skipped`.
+const String onboardingTourStorageKey = 'cuzdan-kocu.onboarding-tour';
 
 class _TourStep {
   const _TourStep({
@@ -73,6 +77,61 @@ const List<_TourStep> _steps = <_TourStep>[
     route: '/learn',
   ),
 ];
+
+/// Opens the tour once per device, a moment after the page is shown. The Panel and İşlemler
+/// both mount it, as the web mounts `OnboardingTour` on both dashboard views. Kids never see it.
+class OnboardingTourHost extends ConsumerStatefulWidget {
+  const OnboardingTourHost({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<OnboardingTourHost> createState() => _OnboardingTourHostState();
+}
+
+class _OnboardingTourHostState extends ConsumerState<OnboardingTourHost> {
+  static const Duration _delay = Duration(milliseconds: 600);
+
+  Timer? _timer;
+  bool _scheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _schedule();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _schedule() {
+    if (_scheduled || ref.read(isKidModeProvider)) return;
+    final preferences = ref.read(sharedPreferencesProvider);
+    if (preferences.getString(onboardingTourStorageKey) != null) return;
+    _scheduled = true;
+    _timer = Timer(_delay, () {
+      if (!mounted) return;
+      unawaited(
+        showOnboardingTour(
+          context: context,
+          preferences: preferences,
+          storageKey: onboardingTourStorageKey,
+          onOpenRoute: (route) {
+            if (mounted) context.go(route);
+          },
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
 
 /// Opens the five-step tour. It cannot be dismissed by tapping outside; closing,
 /// skipping or finishing records the choice. [onOpenRoute] runs for the step CTAs.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
 import 'package:cuzdan_kocu/core/widgets/app_page_scaffold.dart';
+import 'package:cuzdan_kocu/core/widgets/onboarding_tour.dart';
 import 'package:cuzdan_kocu/features/income_expense/presentation/income_expense_entry_button.dart';
 import 'package:cuzdan_kocu/features/transactions/presentation/transaction_actions.dart';
 import 'package:cuzdan_kocu/features/transactions/presentation/transaction_entry_card.dart';
@@ -19,19 +20,21 @@ class TransactionsScreen extends ConsumerWidget {
     return AppPageScaffold(
       title: isKid ? 'Hareketler' : 'İşlemler',
       actions: isKid ? const <Widget>[IncomeExpenseEntryButton()] : null,
-      body: RefreshIndicator(
-        onRefresh: () => refreshTransactions(context, ref),
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-          children: <Widget>[
-            const TransactionEntryCard(),
-            const SizedBox(height: 24),
-            if (!isKid) ...<Widget>[const RecurringSummaryCard(), const SizedBox(height: 24)],
-            const RecentTransactionsSection(),
-            if (!isKid) ...<Widget>[const SizedBox(height: 24), const RecurringSection()],
-          ],
+      body: OnboardingTourHost(
+        child: RefreshIndicator(
+          onRefresh: () => refreshTransactions(context, ref),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+            children: <Widget>[
+              const TransactionEntryCard(),
+              const SizedBox(height: 24),
+              if (!isKid) ...<Widget>[const RecurringSummaryCard(), const SizedBox(height: 24)],
+              const RecentTransactionsSection(),
+              if (!isKid) ...<Widget>[const SizedBox(height: 24), const RecurringSection()],
+            ],
+          ),
         ),
       ),
     );
