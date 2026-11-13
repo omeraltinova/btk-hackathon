@@ -113,15 +113,27 @@ class EnvelopeCreateForm extends StatelessWidget {
   const EnvelopeCreateForm({
     super.key,
     required this.nameController,
+    required this.nameFocus,
     required this.budgetController,
     required this.busy,
     required this.onSubmit,
+    this.suggestions = const <String>[],
   });
 
   final TextEditingController nameController;
+  final FocusNode nameFocus;
   final TextEditingController budgetController;
   final bool busy;
   final VoidCallback onSubmit;
+  final List<String> suggestions;
+
+  /// Name suggestions: all of them while the field is empty, otherwise the ones containing the
+  /// typed text. Turkish case rules apply, as with the web's datalist.
+  Iterable<String> _nameOptions(TextEditingValue value) {
+    final query = trLowerKey(value.text.trim());
+    if (query.isEmpty) return suggestions;
+    return suggestions.where((name) => trLowerKey(name).contains(query));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,17 +150,24 @@ class EnvelopeCreateForm extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            TextField(
-              controller: nameController,
-              enabled: !busy,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.next,
-              inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(80)],
-              decoration: _createDecoration(
-                palette,
-                labelText: 'Zarf adı',
-                hintText: 'Örn. Evcil hayvan',
-              ),
+            Autocomplete<String>(
+              textEditingController: nameController,
+              focusNode: nameFocus,
+              optionsBuilder: _nameOptions,
+              fieldViewBuilder: (fieldContext, controller, focusNode, onFieldSubmitted) =>
+                  TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    enabled: !busy,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.next,
+                    inputFormatters: <TextInputFormatter>[LengthLimitingTextInputFormatter(80)],
+                    decoration: _createDecoration(
+                      palette,
+                      labelText: 'Zarf adı',
+                      hintText: 'Örn. Evcil hayvan',
+                    ),
+                  ),
             ),
             const SizedBox(height: 12),
             TextField(

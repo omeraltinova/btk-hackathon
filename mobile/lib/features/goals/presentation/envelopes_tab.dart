@@ -43,6 +43,7 @@ class _EnvelopesView extends ConsumerStatefulWidget {
 class _EnvelopesViewState extends ConsumerState<_EnvelopesView> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _budgetController = TextEditingController();
+  final FocusNode _nameFocus = FocusNode();
 
   /// Limit drafts per zarf slug, so an unsaved edit survives switching cards.
   final Map<String, TextEditingController> _limitControllers =
@@ -76,6 +77,7 @@ class _EnvelopesViewState extends ConsumerState<_EnvelopesView> {
   @override
   void dispose() {
     _nameController.dispose();
+    _nameFocus.dispose();
     _budgetController.dispose();
     for (final controller in _limitControllers.values) {
       controller.dispose();
@@ -144,7 +146,9 @@ class _EnvelopesViewState extends ConsumerState<_EnvelopesView> {
           nameController: _nameController,
           budgetController: _budgetController,
           busy: _creating,
+          nameFocus: _nameFocus,
           onSubmit: _createEnvelope,
+          suggestions: envelopeNameSuggestions(visible),
         ),
         if (message != null) ...<Widget>[
           const SizedBox(height: 14),

@@ -26,6 +26,20 @@ int _priority(TransactionBudgetEnvelope envelope) {
   return 3;
 }
 
+/// The zarf name without the " zarfı" suffix that the API adds to every label (web
+/// `baseEnvelopeName`).
+String baseEnvelopeName(TransactionBudgetEnvelope envelope) {
+  const suffix = ' zarfı';
+  final label = envelope.label;
+  return label.endsWith(suffix) ? label.substring(0, label.length - suffix.length) : label;
+}
+
+/// Distinct base names of the given zarflar, in order, for the name field's suggestions.
+List<String> envelopeNameSuggestions(List<TransactionBudgetEnvelope> envelopes) {
+  final names = <String>{for (final envelope in envelopes) baseEnvelopeName(envelope)};
+  return names.toList(growable: false);
+}
+
 /// The selected zarf when it is visible, otherwise the first one (the web default).
 TransactionBudgetEnvelope? selectedEnvelopeFor(
   List<TransactionBudgetEnvelope> visible,
