@@ -548,6 +548,8 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 | Katman | Teknoloji | Versiyon |
 |---|---|---|
 | Frontend | Next.js (App Router) | 15.x |
+| Mobile client | Flutter (Dart) | 3.47+ |
+| Mobile state / nav / charts | Riverpod + go_router + fl_chart | latest |
 | UI | Tailwind + shadcn/ui | latest |
 | Charts | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
@@ -1001,6 +1003,13 @@ cuzdan-kocu/
 │   │   └── FamilySwitch.tsx
 │   ├── lib/api.ts
 │   └── package.json
+├── mobile/                      # Flutter mobil istemci (v0.40; aynı backend)
+│   ├── lib/
+│   │   ├── core/                # tema, TR format, config
+│   │   ├── data/                # api client, models, repositories
+│   │   ├── providers/           # Riverpod
+│   │   └── features/            # auth, dashboard, chat, ...
+│   └── pubspec.yaml
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
@@ -1186,8 +1195,19 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 13 Kasım 2026
+**v0.40 değişiklikleri:** Flutter mobil istemci eklendi (`mobile/`, Dart +
+Flutter; Riverpod + go_router + fl_chart). Aynı FastAPI backend'ini ve aynı
+İK-1..İK-18 kapsamını kullanır; web istemcisi (Next.js) değişmeden korunur.
+§13 stack tablosuna mobil satırı, §19 repo yapısına `mobile/` eklendi. Web'de
+olan tüm yüzeyler (auth, panel, işlemler, gelir/gider, hedefler, zarflar,
+fiş tarama, streaming sohbet + grafik/görsel/onay kartları, sohbet geçmişi,
+sesli koç STT/TTS, dersler + mini quiz, aile modu + family-switch, hesap +
+hafıza görüntüleyici + veri dökümü, bildirim merkezi, çocuk lite modu, açık/
+koyu tema) mobilde de mevcuttur; tasarım "sıcak defter" temasından mobil
+dokunma kalıplarına (alt navigasyon + drawer, 48dp dokunma hedefleri)
+uyarlanmıştır.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
