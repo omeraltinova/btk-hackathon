@@ -1,0 +1,58 @@
+name: cuzdan_kocu
+description: "Cüzdan Koçu — Türk aileleri için proaktif finans koçu (Flutter mobil uygulaması)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  collection: ^1.19.1
+  cupertino_icons: ^1.0.8
+  http: ^1.5.0
+  http_parser: ^4.1.2
+  image_picker: ^1.2.0
+  intl: ^0.20.2
+  just_audio: ^0.10.5
+  path_provider: ^2.1.5
+  provider: ^6.1.5
+  record: ^6.1.2
+  share_plus: ^12.0.0
+  shared_preferences: ^2.5.3
+  url_launcher: ^6.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+  fonts:
+    - family: Afacad
+      fonts:
+        - asset: assets/fonts/Afacad-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Afacad-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Afacad-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Afacad-Bold.ttf
+          weight: 700
+    - family: Commissioner
+      fonts:
+        - asset: assets/fonts/Commissioner-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Commissioner-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Commissioner-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Commissioner-Bold.ttf
+          weight: 700
