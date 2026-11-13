@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:cuzdan_kocu/core/format/text_case.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 
 /// Section title with an optional uppercase eyebrow (`eyebrow` on the web)
@@ -25,7 +26,7 @@ class SectionHeader extends StatelessWidget {
             children: <Widget>[
               if (eyebrow != null)
                 Text(
-                  eyebrow!.toUpperCase(),
+                  upperTr(eyebrow!),
                   style: textTheme.labelSmall?.copyWith(
                     color: palette.mutedForeground,
                     letterSpacing: 2,

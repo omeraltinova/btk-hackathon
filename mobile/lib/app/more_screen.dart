@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:cuzdan_kocu/core/auth/auth_controller.dart';
 import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
+import 'package:cuzdan_kocu/core/format/text_case.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/core/theme/theme_mode_controller.dart';
 import 'package:cuzdan_kocu/core/widgets/app_page_scaffold.dart';
@@ -162,7 +163,7 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
-        text.toUpperCase(),
+        upperTr(text),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: context.palette.mutedForeground,
           letterSpacing: 1.6,

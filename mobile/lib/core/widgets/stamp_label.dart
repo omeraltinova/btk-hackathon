@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:cuzdan_kocu/core/format/text_case.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 
 /// Small stamped label (`stamp-label` on the web): uppercase, dashed pill, slight tilt.
@@ -27,7 +28,7 @@ class StampLabel extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(text.toUpperCase(), style: style?.copyWith(color: palette.accentForeground)),
+          child: Text(upperTr(text), style: style?.copyWith(color: palette.accentForeground)),
         ),
       );
     }
@@ -36,7 +37,7 @@ class StampLabel extends StatelessWidget {
       painter: _DashedPillPainter(ink),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        child: Text(text.toUpperCase(), style: style),
+        child: Text(upperTr(text), style: style),
       ),
     );
     if (!tilt) return label;

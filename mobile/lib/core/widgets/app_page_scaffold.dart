@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:cuzdan_kocu/core/format/text_case.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/core/widgets/paper_background.dart';
 
@@ -38,7 +39,7 @@ class AppPageScaffold extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    eyebrow!.toUpperCase(),
+                    upperTr(eyebrow!),
                     style: textTheme.labelSmall?.copyWith(color: palette.mutedForeground),
                   ),
                   Text(title, style: textTheme.titleLarge),
