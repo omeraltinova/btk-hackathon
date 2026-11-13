@@ -10,6 +10,7 @@ Cüzdan Koçu; aile bütçesi takibi, fişten otomatik işlem çıkarma, çocukl
 - [Hangi Sorunu Çözüyoruz?](#hangi-sorunu-çözüyoruz)
 - [Diğer Bütçe Uygulamalarından Farkımız](#diğer-bütçe-uygulamalarından-farkımız)
 - [Demo Girişleri](#demo-girişleri)
+- [Mobil Uygulama (Flutter)](#mobil-uygulama-flutter)
 - [Ekran Görüntüleri](#ekran-görüntüleri)
 - [Özellikler](#özellikler)
 - [Yapay Zeka ve Gemini Kullanımı](#yapay-zeka-ve-gemini-kullanımı)
@@ -87,6 +88,30 @@ Docker içinde çalışırken alternatif:
 ```bash
 docker compose exec backend uv run python -m app.workers.demo_seed
 ```
+
+## Mobil Uygulama (Flutter)
+
+Web uygulaması korunur; aynı FastAPI backend'ine bağlanan Dart/Flutter istemcisi
+`mobile/` altında yaşar. Web'deki tüm kullanıcı yüzeyleri (auth + demo seçici,
+panel, işlemler/fiş, gelir-gider, hedefler/zarflar, Finans Okulu, sohbet + SSE +
+onay kartları + grafik/görsel/rapor ekleri, sohbet geçmişi, aile, hesap/hafıza,
+bildirimler, sesli koç) mobilde de bulunur. Tasarım telefon için yeniden
+düzenlenmiştir: alt navigasyon, çekmece, dokunma hedefleri ve çocuk lite modu
+paleti.
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+- iOS simülatörü: `http://localhost:8000`
+- Android emülatörü: `http://10.0.2.2:8000`
+- Fiziksel cihaz: giriş ekranındaki **Sunucu adresi** ile API adresini değiştir
+- Kontroller: `make mobile-analyze`, `make mobile-test`, `make mobile-build-ios`
+
+Ayrıntılı mimari, özellik eşitliği matrisi ve mobil adaptasyon notları:
+[`docs/mobile.md`](docs/mobile.md).
 
 ## Ekran Görüntüleri
 

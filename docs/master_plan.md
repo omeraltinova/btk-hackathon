@@ -534,12 +534,24 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
     individual kullanıcılar sadece kendi raporunu alır; parent açıkça aile/çocuk
     dahil raporu isterse aile üyeleri rapora katılır.
 
+29. **Mobil uygulama (Flutter) — web ile özellik eşitliği:** Aynı FastAPI
+    backend'ine bağlanan Dart/Flutter istemcisi `mobile/` altında yaşar. Web'deki
+    tüm kullanıcı yüzeyleri (auth + demo seçici, dashboard, işlemler/fiş,
+    gelir-gider, hedefler/zarflar, Finans Okulu, sohbet + SSE + onay kartları +
+    grafik/görsel/rapor ekleri, sohbet geçmişi, aile, hesap/hafıza, bildirimler,
+    sesli koç) mobilde de bulunur. Tasarım mobil için yeniden düzenlenir: alt
+    navigasyon, çekmece, dokunma hedefleri, çocuk lite modu paleti. Yeni
+    endpoint/tablo/migration yoktur; kapsam kuralları (İK-4..İK-8) değişmez.
+    Gemini Live realtime taşıma katmanı mobilde cascade `STT → mevcut
+    chat/agent → TTS` olarak uygulanır; ajan/tool/onay davranışı aynı kalır.
+    Web Next.js uygulaması kanonik yüzey olarak korunur.
+
 ### 12.3 Stretch (ÖNCE 1–11 bitmeli)
 
-29. Gelişmiş hedef otomasyonu (otomatik katkı eşleştirme, hedef kilidi)
-30. Tam quiz modu ve kalıcı öğrenme ilerlemesi
-31. Magic link auth (email-only login, parola yok)
-32. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
+30. Gelişmiş hedef otomasyonu (otomatik katkı eşleştirme, hedef kilidi)
+31. Tam quiz modu ve kalıcı öğrenme ilerlemesi
+32. Magic link auth (email-only login, parola yok)
+33. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
 
 ---
 
@@ -551,6 +563,7 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 | UI | Tailwind + shadcn/ui | latest |
 | Charts | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
+| Mobil | Flutter (Dart) | 3.47+ / Dart 3.13+ |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
 | Backend pkg manager | uv (lockfile commit) | latest |
@@ -568,12 +581,14 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 ## 14. Mimari
 
 ```
-┌────────────────────────────────────────────────┐
-│ Next.js Frontend (port 3000)                    │
-│  /dashboard  /transactions  /income-expense      │
-│  /goals  /learn  /chat  /family  /account        │
-└──────────────────┬──────────────────────────────┘
-                   │ HTTPS
+┌──────────────────────────────┐  ┌──────────────────────────────┐
+│ Next.js Frontend (port 3000) │  │ Flutter Mobile (iOS/Android) │
+│  /dashboard  /transactions   │  │  aynı /api/* sözleşmesi      │
+│  /income-expense  /goals     │  │  alt navigasyon + çekmece    │
+│  /learn  /chat  /family      │  │  çocuk lite modu             │
+└──────────────┬───────────────┘  └──────────────┬───────────────┘
+               └───────────────┬─────────────────┘
+                               │ HTTPS
 ┌──────────────────▼──────────────────────────────┐
 │ FastAPI Backend (port 8000)                     │
 │  /api/auth/*  /api/transactions  /api/chat/stream│
@@ -1001,6 +1016,16 @@ cuzdan-kocu/
 │   │   └── FamilySwitch.tsx
 │   ├── lib/api.ts
 │   └── package.json
+├── mobile/
+│   ├── lib/
+│   │   ├── core/                # API, tema, format, storage
+│   │   ├── models/              # API sözleşmesi
+│   │   ├── services/            # endpoint facade, TTS, STT
+│   │   ├── state/               # oturum + aktif profil + handoff
+│   │   ├── screens/             # auth, panel, işlemler, hedefler, chat...
+│   │   └── widgets/             # defter/fiş/zarf tasarım sistemi
+│   ├── test/                    # 32 birim/widget/smoke testi
+│   └── pubspec.yaml
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
@@ -1186,8 +1211,9 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 13 Kasım 2026
+**v0.40 değişiklikleri:** Web uygulaması korunarak aynı FastAPI backend'ine bağlanan Dart/Flutter mobil istemcisi `mobile/` altında eklendi. Web'deki tüm kullanıcı yüzeyleri mobilde de bulunur; tasarım alt navigasyon, çekmece, dokunma hedefleri ve çocuk lite modu paletiyle mobil için yeniden düzenlendi. Yeni endpoint/tablo/migration yoktur; Gemini Live realtime taşıması mobilde cascade STT→chat→TTS olarak uygulanır. Ayrıntı: `docs/mobile.md`.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
