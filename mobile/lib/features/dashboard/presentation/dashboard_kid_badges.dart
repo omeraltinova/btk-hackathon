@@ -73,7 +73,7 @@ class DashboardKidBadges extends ConsumerWidget {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              childAspectRatio: 1,
+              childAspectRatio: 0.85,
               children: <Widget>[
                 for (final badge in badges) _BadgeTile(badge: badge),
               ],
