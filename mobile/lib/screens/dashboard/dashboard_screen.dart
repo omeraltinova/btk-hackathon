@@ -6,6 +6,7 @@ import '../../core/format/tl_format.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/widgets/ledger_charts.dart';
 import '../../core/widgets/ledger_widgets.dart';
+import '../../core/widgets/weekly_quiz_card.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
 
@@ -34,6 +35,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() => _error = null);
     try {
       final api = context.read<AppState>().api;
+      // Materialize due recurring transactions once per dashboard load,
+      // same contract as the web dashboard-client.
+      api
+          .requestJson<void>('/api/recurring/materialize',
+              method: 'POST', fromJson: (_) {})
+          .ignore();
       final summary = await api.requestJson(
         '/api/transactions/summary',
         fromJson: (j) =>
@@ -143,6 +150,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ],
+          const SizedBox(height: 18),
+          const WeeklyQuizCard(),
           const SizedBox(height: 18),
           const LedgerSectionHeader(title: 'Son işlemler'),
           if (_recent == null)

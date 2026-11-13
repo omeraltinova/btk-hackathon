@@ -35,7 +35,12 @@ class _IncomeExpenseScreenState extends State<IncomeExpenseScreen> {
       _summary = null;
     });
     try {
-      final summary = await context.read<AppState>().api.requestJson(
+      final api = context.read<AppState>().api;
+      api
+          .requestJson<void>('/api/recurring/materialize',
+              method: 'POST', fromJson: (_) {})
+          .ignore();
+      final summary = await api.requestJson(
             '/api/transactions/summary?period=$_period',
             fromJson: (j) =>
                 TransactionSummary.fromJson(Map<String, dynamic>.from(j)),

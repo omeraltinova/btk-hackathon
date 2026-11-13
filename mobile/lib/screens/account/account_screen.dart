@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/storage/session_store.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/widgets/ledger_widgets.dart';
 import '../../state/app_state.dart';
@@ -22,6 +23,7 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   late final TextEditingController _name;
   String _financeLevel = 'beginner';
+  bool _emailSummary = false;
   bool _saving = false;
   bool _exporting = false;
   String? _message;
@@ -32,6 +34,10 @@ class _AccountScreenState extends State<AccountScreen> {
     final user = context.read<AppState>().effectiveUser;
     _name = TextEditingController(text: user?.name ?? '');
     _financeLevel = user?.financeLevel ?? 'beginner';
+    // Same client-side pref as the web's
+    // `cuzdan-kocu.email-summary.enabled` — no backend field.
+    SessionStore.readWeeklyEmailSummary()
+        .then((v) => mounted ? setState(() => _emailSummary = v) : null);
   }
 
   @override
@@ -212,6 +218,22 @@ class _AccountScreenState extends State<AccountScreen> {
                 onChanged: (v) => state.setThemeMode(
                     v ? ThemeMode.dark : ThemeMode.light),
               ),
+              if (!isKid)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary:
+                      const Icon(Icons.mail_outline_rounded),
+                  title: const Text('Haftalık e-posta özeti',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: const Text(
+                      'Her pazar özetini e-posta ile al'),
+                  value: _emailSummary,
+                  onChanged: (v) {
+                    setState(() => _emailSummary = v);
+                    SessionStore.saveWeeklyEmailSummary(v);
+                  },
+                ),
               if (!isKid)
                 ListTile(
                   contentPadding: EdgeInsets.zero,

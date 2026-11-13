@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -7,15 +8,17 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:record/record.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/storage/session_store.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/widgets/ledger_charts.dart';
 import '../../core/widgets/ledger_widgets.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
 import 'chat_history_screen.dart';
+import 'voice_session_screen.dart';
 
 /// Koç (chat) — `/chat` counterpart.
 /// SSE stream events: message_start, delta, tool_call, tool_result, image,
@@ -67,7 +70,18 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     _conversationId = widget.conversationId;
-    if (_conversationId != null) _loadHistory();
+    if (_conversationId == null) {
+      // Restore the last active conversation like the web's
+      // `cuzdan-kocu.chat.active-conversation` session key.
+      SessionStore.readActiveConversationId().then((id) {
+        if (id != null && mounted && _conversationId == null) {
+          setState(() => _conversationId = id);
+          _loadHistory();
+        }
+      });
+    } else {
+      _loadHistory();
+    }
     if (widget.pendingMessage != null) {
       WidgetsBinding.instance.addPostFrameCallback(
           (_) => _send(widget.pendingMessage!));
@@ -282,7 +296,10 @@ class _ChatScreenState extends State<ChatScreen> {
             });
           case 'done':
             final convId = event['conversation_id'] as String?;
-            if (convId != null) _conversationId = convId;
+            if (convId != null) {
+              _conversationId = convId;
+              SessionStore.saveActiveConversationId(convId);
+            }
             // done may carry attachments (chart/report).
             final attachments = event['attachments'];
             if (attachments is List && assistant != null) {
@@ -335,6 +352,28 @@ class _ChatScreenState extends State<ChatScreen> {
         title: Text(isKid ? 'Koç' : 'Sohbet'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.keyboard_voice_outlined),
+            tooltip: 'Sesli koç',
+            onPressed: () async {
+              final id = await Navigator.of(context).push<String>(
+                MaterialPageRoute(
+                  builder: (_) => VoiceSessionScreen(
+                    conversationId: _conversationId,
+                  ),
+                ),
+              );
+              // Voice turns share the conversation — reload so text turns
+              // taken during the session appear in the transcript.
+              if (id != null && mounted) {
+                setState(() {
+                  _conversationId = id;
+                  _bubbles.clear();
+                });
+                _loadHistory();
+              }
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.history_rounded),
             tooltip: 'Geçmiş',
             onPressed: () => Navigator.of(context).push(
@@ -348,6 +387,7 @@ class _ChatScreenState extends State<ChatScreen> {
             onPressed: () => setState(() {
               _conversationId = null;
               _bubbles.clear();
+              SessionStore.clearActiveConversationId();
             }),
           ),
         ],
@@ -630,7 +670,11 @@ class _ChatScreenState extends State<ChatScreen> {
                 Border.all(color: palette.border.withValues(alpha: 0.8)),
           ),
           child: Image.network(
-            '${context.read<AppState>().api.baseUrl}${ev['image_url']}',
+            // Generated illustrations are public MinIO URLs (absolute);
+            // relative paths still resolve against the API origin.
+            (ev['image_url'] as String? ?? '').startsWith('http')
+                ? ev['image_url'] as String
+                : '${context.read<AppState>().api.baseUrl}${ev['image_url']}',
             errorBuilder: (_, _, _) => const SizedBox.shrink(),
             loadingBuilder: (_, child, progress) => progress == null
                 ? child
@@ -645,12 +689,32 @@ class _ChatScreenState extends State<ChatScreen> {
           ledgerLines: false,
           margin: const EdgeInsets.only(bottom: 8),
           onTap: () async {
-            final url =
-                '${context.read<AppState>().api.baseUrl}${ev['download_url']}';
-            final uri = Uri.parse(url);
-            if (await canLaunchUrl(uri)) {
-              await launchUrl(uri,
-                  mode: LaunchMode.externalApplication);
+            // Downloads need the Bearer token — fetch bytes through the
+            // client and hand off to the share sheet instead of launching
+            // the raw URL (which would 401 in an external browser).
+            final path = ev['download_url'] as String?;
+            if (path == null) return;
+            final messenger = ScaffoldMessenger.of(context);
+            try {
+              final bytes = await context
+                  .read<AppState>()
+                  .api
+                  .downloadBytes(path);
+              if (!context.mounted) return;
+              await SharePlus.instance.share(
+                ShareParams(
+                  files: [
+                    XFile.fromData(
+                      Uint8List.fromList(bytes),
+                      name: ev['filename'] as String? ?? 'rapor.docx',
+                    ),
+                  ],
+                  subject: ev['title'] as String? ?? 'Rapor',
+                ),
+              );
+            } on ApiError catch (e) {
+              messenger.showSnackBar(
+                  SnackBar(content: Text(e.detail)));
             }
           },
           child: Row(

@@ -122,8 +122,30 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Future<void> _pickReceipt() async {
+    // Camera or gallery — mirrors the web's two receipt entry points.
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Fotoğraf çek'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Galeriden seç'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
     final file = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, maxWidth: 2048);
+        .pickImage(source: source, maxWidth: 2048);
     if (file == null || !mounted) return;
     final bytes = await file.readAsBytes();
     if (!mounted) return;

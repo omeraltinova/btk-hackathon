@@ -165,6 +165,87 @@ class _FamilyScreenState extends State<FamilyScreen> {
     }
   }
 
+  /// PATCH /api/family/children/{id} — name, birth date, finance level.
+  Future<void> _editChild(FamilyMember m) async {
+    final name = TextEditingController(text: m.name);
+    final birth = TextEditingController(text: m.birthDate ?? '');
+    var level = m.financeLevel;
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const StampLabel('Çocuğu Düzenle'),
+              const SizedBox(height: 12),
+              TextField(
+                  controller: name,
+                  decoration: const InputDecoration(labelText: 'İsim')),
+              const SizedBox(height: 10),
+              TextField(
+                  controller: birth,
+                  decoration: const InputDecoration(
+                      labelText: 'Doğum tarihi (YYYY-AA-GG)')),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: level,
+                decoration:
+                    const InputDecoration(labelText: 'Finans seviyesi'),
+                items: const [
+                  DropdownMenuItem(
+                      value: 'child', child: Text('Çocuk')),
+                  DropdownMenuItem(
+                      value: 'beginner', child: Text('Başlangıç')),
+                  DropdownMenuItem(
+                      value: 'intermediate', child: Text('Orta')),
+                  DropdownMenuItem(
+                      value: 'advanced', child: Text('İleri')),
+                ],
+                onChanged: (v) =>
+                    setSheetState(() => level = v ?? level),
+              ),
+              const SizedBox(height: 14),
+              FilledButton(
+                onPressed: () async {
+                  try {
+                    await ctx.read<AppState>().api.requestJson<void>(
+                      '/api/family/children/${m.id}',
+                      method: 'PATCH',
+                      useActiveProfile: false,
+                      body: {
+                        'name': name.text.trim(),
+                        if (birth.text.isNotEmpty)
+                          'birth_date': birth.text.trim(),
+                        'finance_level': level,
+                      },
+                      fromJson: (_) {},
+                    );
+                    if (ctx.mounted) Navigator.pop(ctx, true);
+                  } on ApiError catch (e) {
+                    if (!ctx.mounted) return;
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                        SnackBar(content: Text(e.detail)));
+                  }
+                },
+                child: const Text('Kaydet'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (saved == true) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPaletteScope.of(context);
@@ -253,6 +334,13 @@ class _FamilyScreenState extends State<FamilyScreen> {
                                   onPressed: () =>
                                       state.switchToChild(m.id),
                                   child: const Text('Profile geç'),
+                                ),
+                                IconButton(
+                                  icon: Icon(Icons.edit_outlined,
+                                      size: 19,
+                                      color: palette.mutedForeground),
+                                  tooltip: 'Düzenle',
+                                  onPressed: () => _editChild(m),
                                 ),
                                 IconButton(
                                   icon: Icon(Icons.delete_outline,
