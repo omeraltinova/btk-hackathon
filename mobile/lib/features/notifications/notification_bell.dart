@@ -17,7 +17,7 @@ class NotificationBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final LedgerPalette p = context.palette;
     final AsyncValue<List<ProactiveInsight>> insights = ref.watch(insightsProvider);
-    final int unread = (insights.value ?? const <ProactiveInsight>[])
+    final int unread = (insights.valueOrNull ?? const <ProactiveInsight>[])
         .where((ProactiveInsight i) => !i.isDismissed)
         .length;
 

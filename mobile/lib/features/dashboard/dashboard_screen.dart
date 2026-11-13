@@ -25,7 +25,7 @@ class DashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final LedgerPalette p = context.palette;
-    final SessionState? session = ref.watch(sessionProvider).value;
+    final SessionState? session = ref.watch(sessionProvider).valueOrNull;
     final bool isKid = ref.watch(kidModeProvider);
     final AsyncValue<TransactionSummary> summary = ref.watch(summaryProvider);
     final AsyncValue<List<ProactiveInsight>> insights = ref.watch(insightsProvider);

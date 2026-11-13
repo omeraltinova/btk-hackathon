@@ -345,7 +345,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         });
         _scrollToBottom();
         // Auto TTS on kid mode.
-        final bool autoTts = ref.read(autoTtsProvider).value ?? false;
+        final bool autoTts = ref.read(autoTtsProvider).valueOrNull ?? false;
         final bool isKid = ref.read(kidModeProvider);
         if ((autoTts || isKid) && assistantIndex != null) {
           ref.read(ttsProvider).speak(

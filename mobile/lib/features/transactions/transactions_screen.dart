@@ -74,7 +74,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final LedgerPalette p = context.palette;
     final AsyncValue<List<Transaction>> transactions = ref.watch(transactionsProvider);
     final Map<String, String> categoryNames = {
-      for (final Category c in (ref.watch(categoriesProvider).value ?? const <Category>[]))
+      for (final Category c in (ref.watch(categoriesProvider).valueOrNull ?? const <Category>[]))
         c.id: c.name,
     };
 

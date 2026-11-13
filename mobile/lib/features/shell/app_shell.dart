@@ -56,7 +56,7 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final SessionState? session = ref.watch(sessionProvider).value;
+    final SessionState? session = ref.watch(sessionProvider).valueOrNull;
     final bool isKid = ref.watch(kidModeProvider);
     final String location = GoRouterState.of(context).matchedLocation;
     final LedgerPalette p = context.palette;
@@ -188,7 +188,7 @@ class AppDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final LedgerPalette p = context.palette;
-    final SessionState? session = ref.watch(sessionProvider).value;
+    final SessionState? session = ref.watch(sessionProvider).valueOrNull;
     final AuthUser? user = session?.effectiveUser;
     final String location = GoRouterState.of(context).matchedLocation;
 

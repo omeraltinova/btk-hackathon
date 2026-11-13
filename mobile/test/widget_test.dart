@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cuzdan_kocu_mobile/app.dart';
 import 'package:cuzdan_kocu_mobile/core/format/tr_format.dart';
 import 'package:cuzdan_kocu_mobile/data/models/chat_events.dart';
+import 'package:cuzdan_kocu_mobile/features/auth/login_screen.dart';
 import 'package:cuzdan_kocu_mobile/widgets/simple_markdown.dart';
 
 void main() {
@@ -136,6 +139,18 @@ void main() {
         ),
       );
       expect(find.byType(SimpleMarkdown), findsOneWidget);
+    });
+
+    testWidgets('app boots to login screen when unauthenticated', (
+      WidgetTester tester,
+    ) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await tester.pumpWidget(const ProviderScope(child: CuzdanKocuApp()));
+      // Let the session resolve (SharedPreferences mock) and the router
+      // redirect to /login run.
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.byType(LoginScreen), findsOneWidget);
     });
   });
 }

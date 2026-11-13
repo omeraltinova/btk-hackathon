@@ -172,7 +172,7 @@ final AsyncNotifierProvider<SessionController, SessionState> sessionProvider =
 
 /// Whether the effective profile is a minor → kid (lite) mode.
 final Provider<bool> kidModeProvider = Provider<bool>((ref) {
-  final SessionState? session = ref.watch(sessionProvider).value;
+  final SessionState? session = ref.watch(sessionProvider).valueOrNull;
   return session?.effectiveUser?.isMinor ?? false;
 });
 
@@ -198,7 +198,7 @@ final AsyncNotifierProvider<ThemeController, ThemeModePref> themePrefProvider =
 
 /// Resolved theme mode (system preference when 'system').
 final Provider<ThemeMode> resolvedThemeModeProvider = Provider<ThemeMode>((ref) {
-  final ThemeModePref pref = ref.watch(themePrefProvider).value ?? ThemeModePref.system;
+  final ThemeModePref pref = ref.watch(themePrefProvider).valueOrNull ?? ThemeModePref.system;
   return switch (pref) {
     ThemeModePref.light => ThemeMode.light,
     ThemeModePref.dark => ThemeMode.dark,

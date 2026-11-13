@@ -20,7 +20,7 @@ class FamilyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final LedgerPalette p = context.palette;
-    final SessionState? session = ref.watch(sessionProvider).value;
+    final SessionState? session = ref.watch(sessionProvider).valueOrNull;
     final AuthUser? baseUser = session?.baseUser;
     final bool isParent = baseUser?.role == 'parent';
     final bool isKid = ref.watch(kidModeProvider);
@@ -293,7 +293,7 @@ class _MemberList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final LedgerPalette p = context.palette;
     final AsyncValue<List<FamilyMemberFinance>> members = ref.watch(familyMembersProvider);
-    final SessionState? session = ref.watch(sessionProvider).value;
+    final SessionState? session = ref.watch(sessionProvider).valueOrNull;
 
     return members.when(
       loading: () => const Center(child: Padding(

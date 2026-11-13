@@ -580,7 +580,7 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
       'target_date': _targetDate.toUtc().toIso8601String(),
     };
     final List<Category> categories =
-        ref.read(categoriesProvider).value ?? const <Category>[];
+        ref.read(categoriesProvider).valueOrNull ?? const <Category>[];
     if (_goalType == 'expense_reduction') {
       final Category? selected = categories.where((c) => c.id == _categoryId).firstOrNull;
       body
@@ -621,7 +621,7 @@ class _GoalCreateSheetState extends ConsumerState<GoalCreateSheet> {
   Widget build(BuildContext context) {
     final LedgerPalette p = context.palette;
     final List<Category> categories =
-        ref.watch(categoriesProvider).value ?? const <Category>[];
+        ref.watch(categoriesProvider).valueOrNull ?? const <Category>[];
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

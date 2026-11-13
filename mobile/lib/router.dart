@@ -31,7 +31,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/dashboard',
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
-      final SessionState? session = ref.read(sessionProvider).value;
+      final SessionState? session = ref.read(sessionProvider).valueOrNull;
       final bool authed = session?.isAuthenticated ?? false;
       final bool onAuth = state.matchedLocation == '/login' ||
           state.matchedLocation == '/register';

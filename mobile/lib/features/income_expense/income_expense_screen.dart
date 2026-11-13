@@ -24,7 +24,7 @@ class IncomeExpenseScreen extends ConsumerWidget {
     final AsyncValue<List<Transaction>> transactions = ref.watch(transactionsProvider);
     final AsyncValue<List<Subscription>> subscriptions = ref.watch(subscriptionsProvider);
     final Map<String, String> categoryNames = {
-      for (final Category c in (ref.watch(categoriesProvider).value ?? const <Category>[]))
+      for (final Category c in (ref.watch(categoriesProvider).valueOrNull ?? const <Category>[]))
         c.id: c.name,
     };
 

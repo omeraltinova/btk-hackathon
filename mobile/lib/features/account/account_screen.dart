@@ -134,10 +134,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     final LedgerPalette p = context.palette;
-    final SessionState? session = ref.watch(sessionProvider).value;
+    final SessionState? session = ref.watch(sessionProvider).valueOrNull;
     final AuthUser? user = session?.effectiveUser;
     final bool isKid = ref.watch(kidModeProvider);
-    final bool autoTts = ref.watch(autoTtsProvider).value ?? false;
+    final bool autoTts = ref.watch(autoTtsProvider).valueOrNull ?? false;
 
     if (user == null) {
       return const Center(child: CircularProgressIndicator());

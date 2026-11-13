@@ -64,7 +64,7 @@ class _ReceiptsScreenState extends ConsumerState<ReceiptsScreen> {
 
   Future<void> _showConfirm(ReceiptCandidate candidate) async {
     final List<Category> categories =
-        ref.read(categoriesProvider).value ?? const <Category>[];
+        ref.read(categoriesProvider).valueOrNull ?? const <Category>[];
     String? categoryId = candidate.categoryId;
 
     final bool? confirmed = await showModalBottomSheet<bool>(

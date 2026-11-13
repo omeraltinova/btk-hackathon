@@ -135,7 +135,7 @@ class _TransactionFormSheetState extends ConsumerState<TransactionFormSheet> {
   Widget build(BuildContext context) {
     final LedgerPalette p = context.palette;
     final List<Category> categories =
-        ref.watch(categoriesProvider).value ?? const <Category>[];
+        ref.watch(categoriesProvider).valueOrNull ?? const <Category>[];
     final List<Category> typeCategories = CategoryGroups.forType(categories, _type);
 
     return Padding(
