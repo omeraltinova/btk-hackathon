@@ -77,11 +77,7 @@ class _ReceiptConfirmSheetState extends ConsumerState<_ReceiptConfirmSheet> {
     final categories =
         visibleSnapshot(ref.watch(transactionsControllerProvider))?.categories ??
         const <Category>[];
-    final menu = categoryMenuItems(
-      categories: categories,
-      type: expenseType,
-      selectedId: _categoryId,
-    );
+    final menu = allCategoryMenuItems(categories: categories, selectedId: _categoryId);
     final confidence = (double.tryParse(candidate.confidence) ?? 0) * 100;
 
     return PopScope(
@@ -248,11 +244,7 @@ class _ReceiptConfirmSheetState extends ConsumerState<_ReceiptConfirmSheet> {
     }
     final candidate = widget.candidate;
     final categories = ref.read(transactionsControllerProvider.notifier).visibleCategories;
-    final categoryId = categoryMenuItems(
-      categories: categories,
-      type: expenseType,
-      selectedId: _categoryId,
-    ).value;
+    final categoryId = allCategoryMenuItems(categories: categories, selectedId: _categoryId).value;
     final description = _description.text.trim();
     setState(() {
       _error = null;

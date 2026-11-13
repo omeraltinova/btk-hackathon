@@ -103,11 +103,28 @@ class TransactionTypeToggle extends StatelessWidget {
   required Iterable<Category> categories,
   required String type,
   required String? selectedId,
+}) => _categoryMenu(
+  listed: categoriesForType(categories, type),
+  all: categories,
+  selectedId: selectedId,
+);
+
+/// Every category in API order, income ones included, after `Kategori seçme`. The web's
+/// receipt dialog lists them all and saves the receipt as an expense whatever is picked.
+({List<DropdownMenuItem<String?>> items, String? value}) allCategoryMenuItems({
+  required Iterable<Category> categories,
+  required String? selectedId,
+}) => _categoryMenu(listed: categories, all: categories, selectedId: selectedId);
+
+({List<DropdownMenuItem<String?>> items, String? value}) _categoryMenu({
+  required Iterable<Category> listed,
+  required Iterable<Category> all,
+  required String? selectedId,
 }) {
-  final visible = categoriesForType(categories, type);
+  final visible = listed.toList(growable: false);
   final options = <Category>[...visible];
   if (selectedId != null && !visible.any((category) => category.id == selectedId)) {
-    for (final category in categories) {
+    for (final category in all) {
       if (category.id == selectedId) {
         options.add(category);
         break;
