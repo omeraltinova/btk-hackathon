@@ -28,11 +28,14 @@ class CashEnvelope extends StatelessWidget {
             bottomRight: Radius.circular(16),
           );
 
-    final content = Stack(
-      children: <Widget>[
-        Positioned.fill(child: CustomPaint(painter: _FlapPainter(palette))),
-        Padding(padding: padding, child: child),
-      ],
+    final content = Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(child: CustomPaint(painter: _FlapPainter(palette))),
+          Padding(padding: padding, child: child),
+        ],
+      ),
     );
 
     return DecoratedBox(

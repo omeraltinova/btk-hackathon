@@ -28,12 +28,17 @@ class LedgerSheet extends StatelessWidget {
             bottomRight: Radius.circular(28),
           );
 
-    final content = Stack(
-      children: <Widget>[
-        if (!palette.isKid)
-          Positioned.fill(child: CustomPaint(painter: _RuledPainter(palette))),
-        Padding(padding: padding, child: child),
-      ],
+    // A transparent Material lets ListTile and InkWell rows inside the sheet paint their
+    // splashes; the decorated background above it would otherwise hide them.
+    final content = Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: <Widget>[
+          if (!palette.isKid)
+            Positioned.fill(child: CustomPaint(painter: _RuledPainter(palette))),
+          Padding(padding: padding, child: child),
+        ],
+      ),
     );
 
     return DecoratedBox(
