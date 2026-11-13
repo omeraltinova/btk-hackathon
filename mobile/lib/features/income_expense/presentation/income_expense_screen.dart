@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cuzdan_kocu/core/api/api_exception.dart';
 import 'package:cuzdan_kocu/core/auth/auth_controller.dart';
 import 'package:cuzdan_kocu/core/models/finance_models.dart';
-import 'package:cuzdan_kocu/core/widgets/active_profile_banner.dart';
 import 'package:cuzdan_kocu/core/widgets/app_page_scaffold.dart';
 import 'package:cuzdan_kocu/core/widgets/ledger_sheet.dart';
 import 'package:cuzdan_kocu/core/widgets/state_views.dart';
@@ -74,21 +73,13 @@ class _IncomeExpenseScreenState extends ConsumerState<IncomeExpenseScreen> {
 
     return AppPageScaffold(
       title: 'Gelir / Gider',
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          const ActiveProfileBanner(),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _refresh,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                children: children,
-              ),
-            ),
-          ),
-        ],
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          children: children,
+        ),
       ),
     );
   }

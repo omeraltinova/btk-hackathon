@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:cuzdan_kocu/core/format/text_case.dart';
 import 'package:cuzdan_kocu/core/theme/app_palette.dart';
+import 'package:cuzdan_kocu/core/theme/theme_toggle_button.dart';
+import 'package:cuzdan_kocu/core/widgets/active_profile_banner.dart';
 import 'package:cuzdan_kocu/core/widgets/paper_background.dart';
 
 /// Page chrome shared by every feature screen: paper backdrop, app bar with an
 /// optional eyebrow, and safe-area aware body. Use it for both shell tabs and
-/// pushed pages.
+/// pushed pages. As on the web header, every page shows the active-profile banner
+/// under the app bar and ends its app bar with the theme toggle.
 class AppPageScaffold extends StatelessWidget {
   const AppPageScaffold({
     super.key,
@@ -45,11 +48,22 @@ class AppPageScaffold extends StatelessWidget {
                   Text(title, style: textTheme.titleLarge),
                 ],
               ),
-        actions: actions,
+        actions: <Widget>[...?actions, const ThemeToggleButton()],
         bottom: bottom,
       ),
       floatingActionButton: floatingActionButton,
-      body: PaperBackground(child: SafeArea(top: false, child: body)),
+      body: PaperBackground(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              const ActiveProfileBanner(),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

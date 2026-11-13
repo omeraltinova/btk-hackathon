@@ -6,7 +6,8 @@ import 'package:cuzdan_kocu/core/theme/app_palette.dart';
 import 'package:cuzdan_kocu/core/widgets/feedback.dart';
 
 /// Shown while a parent is viewing a child profile. Returns to the parent account
-/// with one tap, as the web banner does.
+/// with one tap, as the web header banner does. [AppPageScaffold] places it under the
+/// app bar of every page.
 class ActiveProfileBanner extends ConsumerWidget {
   const ActiveProfileBanner({super.key});
 
@@ -19,35 +20,32 @@ class ActiveProfileBanner extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     return Material(
       color: palette.accent.withValues(alpha: 0.28),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-          child: Row(
-            children: <Widget>[
-              Icon(Icons.child_care, size: 18, color: palette.primary),
-              const SizedBox(width: 8),
-              Text('Aile profili:', style: textTheme.labelMedium),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  profile.user.name,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelMedium,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+        child: Row(
+          children: <Widget>[
+            Icon(Icons.child_care, size: 18, color: palette.primary),
+            const SizedBox(width: 8),
+            Text('Aile profili:', style: textTheme.labelMedium),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                profile.user.name,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelMedium,
               ),
-              TextButton.icon(
-                onPressed: () async {
-                  await ref.read(authControllerProvider.notifier).clearActiveProfile();
-                  if (context.mounted) {
-                    showAppMessage(context, 'Ebeveyn profiline dönüldü.');
-                  }
-                },
-                icon: const Icon(Icons.replay, size: 16),
-                label: const Text('Dön'),
-              ),
-            ],
-          ),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await ref.read(authControllerProvider.notifier).clearActiveProfile();
+                if (context.mounted) {
+                  showAppMessage(context, 'Ebeveyn profiline dönüldü.');
+                }
+              },
+              icon: const Icon(Icons.replay, size: 16),
+              label: const Text('Dön'),
+            ),
+          ],
         ),
       ),
     );

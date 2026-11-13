@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cuzdan_kocu/core/auth/kid_mode.dart';
-import 'package:cuzdan_kocu/core/widgets/active_profile_banner.dart';
 
 class _Destination {
   const _Destination({
@@ -89,12 +88,7 @@ class AppShell extends ConsumerWidget {
     final selectedIndex = destinations.indexWhere((item) => item.branch == barBranch);
 
     return Scaffold(
-      body: Column(
-        children: <Widget>[
-          const ActiveProfileBanner(),
-          Expanded(child: navigationShell),
-        ],
-      ),
+      body: navigationShell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
         onDestinationSelected: (index) {
