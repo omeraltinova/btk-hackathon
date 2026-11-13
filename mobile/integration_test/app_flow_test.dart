@@ -204,6 +204,28 @@ Future<void> _scrollMore(WidgetTester tester, String text) async {
   await _pumpFor(tester, 4);
 }
 
+/// Waits until [finder] is gone, such as a snackbar that hides itself after a few seconds.
+/// The snackbar sits over the bottom of the list, so taps there would hit it instead.
+Future<void> _waitUntilGone(WidgetTester tester, Finder finder, {int seconds = 15}) async {
+  final deadline = DateTime.now().add(Duration(seconds: seconds));
+  while (DateTime.now().isBefore(deadline) && finder.evaluate().isNotEmpty) {
+    await _pumpFor(tester, 2);
+  }
+  expect(finder, findsNothing);
+}
+
+/// Drags the pushed page (its RefreshIndicator is the newest one in the tree) until [text] is
+/// built. The page is a lazy list, so rows below the fold do not exist until it scrolls.
+Future<void> _scrollPageTo(WidgetTester tester, String text) async {
+  final view = find.byType(RefreshIndicator).last;
+  for (var attempt = 0; attempt < 30 && find.text(text).evaluate().isEmpty; attempt++) {
+    await tester.drag(view, const Offset(0, -300));
+    await _pumpFor(tester, 2);
+  }
+  expect(find.text(text), findsWidgets);
+  await _pumpFor(tester, 4);
+}
+
 /// Pops the pushed page through go_router (the macOS target uses Cupertino back
 /// buttons, and a raw Navigator pop would bypass the route matches).
 void _popPage(WidgetTester tester) {
@@ -241,10 +263,27 @@ void main() {
     await _tabTo(tester, 'Hedefler');
     await _shot(tester, '04_hedefler');
 
+    await tester.tap(find.text('Zarflar').first);
+    await _waitForLoaded(tester);
+    await _enter(tester, 'Zarf adı', 'ma');
+    await _pumpFor(tester, 4);
+    expect(find.text('Market'), findsWidgets);
+    await _shot(tester, '04b_zarf_oneri');
+    await _enter(tester, 'Zarf adı', '');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await _pumpFor(tester, 4);
+
     await _tabTo(tester, 'Koç');
     await tester.tap(find.text('Yeni sohbet'));
     await _pumpFor(tester, 4);
     await _shot(tester, '05_koc_bos');
+    expect(find.text('Sesli oku kapalı'), findsOneWidget);
+    await tester.tap(find.text('Sesli oku kapalı'));
+    await _pumpFor(tester, 2);
+    expect(find.text('Sesli oku açık'), findsOneWidget);
+    await tester.tap(find.text('Sesli oku açık'));
+    await _pumpFor(tester, 2);
+    expect(find.text('Sesli oku kapalı'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'Market harcamam ne kadar?');
     await tester.pump();
     await tester.tap(find.byIcon(Icons.send_rounded).first);
@@ -259,15 +298,29 @@ void main() {
     await tester.tap(find.text('Aile').first);
     await _waitForLoaded(tester);
     await _shot(tester, '08_aile');
+    await _scrollPageTo(tester, 'Bu profile geç');
+    await tester.ensureVisible(find.text('Bu profile geç').first);
+    await _pumpFor(tester, 2);
+    await tester.tap(find.text('Bu profile geç').first);
+    await _waitFor(tester, find.text('Aile profili:'), seconds: 20);
+    expect(find.text('Aile profili:'), findsWidgets);
+    await _shot(tester, '08b_aile_profili');
     _popPage(tester);
     await _pumpFor(tester, 6);
 
     await _scrollMore(tester, 'Hesap bilgileri');
     await tester.tap(find.text('Hesap bilgileri').first);
     await _waitForLoaded(tester);
-    await _shot(tester, '09_hesap');
+    expect(find.text('Ayşe Yılmaz'), findsWidgets);
+    expect(find.text('Aile profili:'), findsWidgets);
+    await _shot(tester, '09_hesap_aile_profili');
     _popPage(tester);
     await _pumpFor(tester, 6);
+
+    await tester.tap(find.text('Dön').first);
+    await _waitForLoaded(tester);
+    expect(find.text('Aile profili:'), findsNothing);
+    await _waitUntilGone(tester, find.text('Ebeveyn profiline dönüldü.'));
 
     await _scrollMore(tester, 'Çıkış yap');
     await tester.tap(find.text('Çıkış yap').first);
@@ -281,10 +334,27 @@ void main() {
     await _login(tester, 'elif@demo.cuzdan-kocu.app');
     await _shot(tester, '10_cocuk_panel');
 
+    await tester.tap(find.byTooltip('Gelir / Gider').first);
+    await _waitForLoaded(tester);
+    expect(find.text('Gelir ve giderleri ayrı ayrı incele.'), findsOneWidget);
+    await _shot(tester, '10b_cocuk_gelir_gider');
+    _popPage(tester);
+    await _pumpFor(tester, 6);
+
+    await tester.tap(find.byTooltip('Tema: açık (karanlığa geç)').first);
+    await _pumpFor(tester, 6);
+    await _shot(tester, '10c_cocuk_karanlik');
+    await tester.tap(find.byTooltip('Tema: koyu (açığa geç)').first);
+    await _pumpFor(tester, 6);
+
     await _tabTo(tester, 'Hedefim');
     await _shot(tester, '11_cocuk_hedefim');
 
     await _tabTo(tester, 'Öğren');
     await _shot(tester, '12_cocuk_ogren');
+
+    await _tabTo(tester, 'Koç');
+    expect(find.text('Sesli oku açık'), findsOneWidget);
+    await _shot(tester, '13_cocuk_koc');
   }, timeout: const Timeout(Duration(minutes: 20)));
 }
