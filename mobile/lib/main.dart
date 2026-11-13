@@ -11,6 +11,8 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+      // API failures show their Turkish message at once; no background retries.
+      retry: (_, _) => null,
       child: const CuzdanKocuApp(),
     ),
   );

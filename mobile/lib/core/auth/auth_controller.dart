@@ -172,19 +172,12 @@ class AuthController extends Notifier<AuthState> {
     state = AuthState.signedIn(session.copyWith(user: user));
   }
 
-  /// Saves account edits. Edits apply to whichever profile is active.
+  /// Saves account edits to the signed-in account. The web account page does the
+  /// same (PATCH with `useActiveProfile: false`), even while a child profile is open.
   Future<void> updateAccount(AccountUpdateInput input) async {
     final session = state.session;
     if (session == null) return;
     final updated = await ref.read(authRepositoryProvider).updateMe(input);
-    final profile = session.activeProfile;
-    if (profile != null) {
-      await ref.read(sessionStoreProvider).writeActiveUser(updated);
-      state = AuthState.signedIn(
-        session.copyWith(activeProfile: ActiveProfile(token: profile.token, user: updated)),
-      );
-      return;
-    }
     await ref.read(sessionStoreProvider).writeUser(updated);
     state = AuthState.signedIn(session.copyWith(user: updated));
   }

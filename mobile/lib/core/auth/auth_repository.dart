@@ -75,8 +75,13 @@ class AuthRepository {
     return AuthUser.fromJson(_asMap(json));
   }
 
+  /// Updates the signed-in account (not the active child profile), as the web does.
   Future<AuthUser> updateMe(AccountUpdateInput input) async {
-    final json = await _api.patchJson('/api/auth/me', body: input.toJson());
+    final json = await _api.patchJson(
+      '/api/auth/me',
+      body: input.toJson(),
+      useActiveProfile: false,
+    );
     return AuthUser.fromJson(_asMap(json));
   }
 
@@ -85,6 +90,7 @@ class AuthRepository {
     await _api.deleteJson(
       '/api/auth/me',
       body: <String, dynamic>{'current_password': currentPassword},
+      useActiveProfile: false,
     );
   }
 
