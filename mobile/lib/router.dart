@@ -20,8 +20,16 @@ import 'features/transactions/transactions_screen.dart';
 import 'providers/providers.dart';
 
 final Provider<GoRouter> routerProvider = Provider<GoRouter>((ref) {
+  // Re-run redirects whenever the session state changes (login, logout,
+  // family switch). Without this, a cold start while logged out would land
+  // on /dashboard while the session was still loading.
+  final ValueNotifier<int> refresh = ValueNotifier<int>(0);
+  ref.listen<AsyncValue<SessionState>>(sessionProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
     initialLocation: '/dashboard',
+    refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
       final SessionState? session = ref.read(sessionProvider).value;
       final bool authed = session?.isAuthenticated ?? false;
