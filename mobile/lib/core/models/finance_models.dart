@@ -250,6 +250,8 @@ class TransactionCreateInput {
     this.description,
     this.merchant,
     this.source = 'manual',
+    this.receiptImageUrl,
+    this.rawOcrData,
   });
 
   /// API decimal string, e.g. `1250.50`.
@@ -263,6 +265,10 @@ class TransactionCreateInput {
   final String? merchant;
   final String source;
 
+  /// Receipt photo URL and the OCR payload; set only for receipt confirmations.
+  final String? receiptImageUrl;
+  final JsonMap? rawOcrData;
+
   JsonMap toJson() => <String, dynamic>{
     'amount': amount,
     'type': type,
@@ -271,6 +277,8 @@ class TransactionCreateInput {
     'description': description,
     'merchant': merchant,
     'source': source,
+    if (receiptImageUrl != null) 'receipt_image_url': receiptImageUrl,
+    if (rawOcrData != null) 'raw_ocr_data': rawOcrData,
   };
 }
 
@@ -282,7 +290,9 @@ class TransactionUpdateInput {
     this.categoryId,
     this.clearCategory = false,
     this.description,
+    this.clearDescription = false,
     this.merchant,
+    this.clearMerchant = false,
     this.occurredAt,
   });
 
@@ -291,7 +301,9 @@ class TransactionUpdateInput {
   final String? categoryId;
   final bool clearCategory;
   final String? description;
+  final bool clearDescription;
   final String? merchant;
+  final bool clearMerchant;
   final String? occurredAt;
 
   JsonMap toJson() => <String, dynamic>{
@@ -299,7 +311,9 @@ class TransactionUpdateInput {
     if (type != null) 'type': type,
     if (clearCategory) 'category_id': null,
     if (categoryId != null) 'category_id': categoryId,
+    if (clearDescription) 'description': null,
     if (description != null) 'description': description,
+    if (clearMerchant) 'merchant': null,
     if (merchant != null) 'merchant': merchant,
     if (occurredAt != null) 'occurred_at': occurredAt,
   };
@@ -482,6 +496,9 @@ class SubscriptionUpdateInput {
     this.nextBillingDate,
     this.categoryId,
     this.isActive,
+    this.clearMerchant = false,
+    this.clearNextBillingDate = false,
+    this.clearCategory = false,
   });
 
   final String? name;
@@ -495,15 +512,23 @@ class SubscriptionUpdateInput {
   final String? categoryId;
   final bool? isActive;
 
+  /// Explicit clears: a null is sent so the server drops the stored value.
+  final bool clearMerchant;
+  final bool clearNextBillingDate;
+  final bool clearCategory;
+
   JsonMap toJson() => <String, dynamic>{
     if (name != null) 'name': name,
+    if (clearMerchant) 'merchant': null,
     if (merchant != null) 'merchant': merchant,
     if (amount != null) 'amount': amount,
     if (type != null) 'type': type,
     if (billingCycle != null) 'billing_cycle': billingCycle,
     if (recurrenceInterval != null) 'recurrence_interval': recurrenceInterval,
     if (recurrenceUnit != null) 'recurrence_unit': recurrenceUnit,
+    if (clearNextBillingDate) 'next_billing_date': null,
     if (nextBillingDate != null) 'next_billing_date': nextBillingDate,
+    if (clearCategory) 'category_id': null,
     if (categoryId != null) 'category_id': categoryId,
     if (isActive != null) 'is_active': isActive,
   };
