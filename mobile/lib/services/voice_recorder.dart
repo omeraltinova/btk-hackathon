@@ -9,18 +9,20 @@ import 'package:record/record.dart';
 /// Records AAC/M4A, which both OpenRouter (chirp-3) and the direct Gemini path
 /// accept (Gemini normalizes unsupported containers server-side).
 class VoiceRecorder {
-  final AudioRecorder _recorder = AudioRecorder();
+  AudioRecorder? _recorder;
   String? _path;
+
+  AudioRecorder get _audioRecorder => _recorder ??= AudioRecorder();
 
   bool get isRecording => _path != null;
 
   Future<bool> start() async {
     try {
-      if (!await _recorder.hasPermission()) return false;
+      if (!await _audioRecorder.hasPermission()) return false;
       final directory = await getTemporaryDirectory();
       final path =
           '${directory.path}/cuzdan_ses_${DateTime.now().millisecondsSinceEpoch}.m4a';
-      await _recorder.start(
+      await _audioRecorder.start(
         const RecordConfig(
           encoder: AudioEncoder.aacLc,
           bitRate: 96000,
@@ -42,7 +44,7 @@ class VoiceRecorder {
     _path = null;
     if (path == null) return null;
     try {
-      final result = await _recorder.stop();
+      final result = await _audioRecorder.stop();
       final file = File(result ?? path);
       if (!await file.exists()) return null;
       final bytes = await file.readAsBytes();
@@ -55,11 +57,13 @@ class VoiceRecorder {
   Future<void> cancel() async {
     _path = null;
     try {
-      await _recorder.cancel();
+      await _audioRecorder.cancel();
     } catch (_) {
       // Recorder may already be stopped.
     }
   }
 
-  Future<void> dispose() => _recorder.dispose();
+  Future<void> dispose() async {
+    await _recorder?.dispose();
+  }
 }

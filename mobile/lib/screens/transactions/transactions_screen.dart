@@ -920,12 +920,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Aylık gelir ${TlFormat.moneyFromKurus(monthlyIncome.round())}',
+                  'Aylık gelir ${TlFormat.moneyFromLira(monthlyIncome)}',
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
               ),
               Text(
-                'Aylık gider ${TlFormat.moneyFromKurus(monthlyExpense.round())}',
+                'Aylık gider ${TlFormat.moneyFromLira(monthlyExpense)}',
                 style: Theme.of(context).textTheme.labelSmall,
               ),
             ],

@@ -10,6 +10,12 @@ void main() {
       expect(TlFormat.money('1234567.89'), '1.234.567,89 ₺');
     });
 
+    test('formats computed lira values without unit confusion', () {
+      expect(TlFormat.moneyFromLira(230), '230,00 ₺');
+      expect(TlFormat.moneyFromLira(-2.3), '-2,30 ₺');
+      expect(TlFormat.moneyFromLira(1250.5), '1.250,50 ₺');
+    });
+
     test('formats signed transaction amounts', () {
       expect(TlFormat.transactionAmount('1250.50', 'expense'), '-1.250,50 ₺');
       expect(TlFormat.transactionAmount('1250.50', 'income'), '1.250,50 ₺');

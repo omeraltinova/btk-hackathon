@@ -45,6 +45,11 @@ class TlFormat {
     return moneyFromKurus(type == 'income' ? kurus : -kurus);
   }
 
+  /// Formats a lira value (double/num) by converting to kuruş first.
+  /// Use this for computed totals; use [moneyFromKurus] only for values that
+  /// are already in kuruş.
+  static String moneyFromLira(num lira) => moneyFromKurus((lira * 100).round());
+
   static String moneyFromKurus(int kurus, {bool showPlus = false}) {
     final negative = kurus < 0;
     final absolute = kurus.abs();

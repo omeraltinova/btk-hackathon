@@ -136,7 +136,9 @@ class _DonutChartState extends State<DonutChart> {
                             child: Text(
                               selected?.formatted ??
                                   widget.centerValue ??
-                                  TlFormat.moneyFromKurus(total.round()),
+                                  TlFormat.moneyFromKurus(
+                                    (total * 100).round(),
+                                  ),
                               style: Theme.of(context).textTheme.headlineSmall
                                   ?.copyWith(fontSize: 19),
                             ),

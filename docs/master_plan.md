@@ -1024,7 +1024,7 @@ cuzdan-kocu/
 │   │   ├── state/               # oturum + aktif profil + handoff
 │   │   ├── screens/             # auth, panel, işlemler, hedefler, chat...
 │   │   └── widgets/             # defter/fiş/zarf tasarım sistemi
-│   ├── test/                    # 32 birim/widget/smoke testi
+│   ├── test/                    # 33 birim/widget/smoke testi
 │   └── pubspec.yaml
 ├── backend/
 │   ├── app/

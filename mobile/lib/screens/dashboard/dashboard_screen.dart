@@ -746,7 +746,7 @@ class _StatsGrid extends StatelessWidget {
             ),
             EnvelopeCard(
               label: 'Tekrarlayan net',
-              value: TlFormat.moneyFromKurus(netRecurring.round()),
+              value: TlFormat.moneyFromLira(netRecurring),
               detail: 'Gelir ve gider etkisi',
               icon: Icons.repeat,
               tone: EnvelopeTone.savings,
@@ -1160,7 +1160,7 @@ class _ProjectionCard extends StatelessWidget {
               Expanded(
                 child: _ProjectionTile(
                   label: 'Mevcut hızla',
-                  value: TlFormat.moneyFromKurus(projected.round()),
+                  value: TlFormat.moneyFromLira(projected),
                   detail: 'Tahmini ay sonu gideri',
                   color: over ? palette.destructive : palette.primary,
                 ),
@@ -1169,7 +1169,7 @@ class _ProjectionCard extends StatelessWidget {
               Expanded(
                 child: _ProjectionTile(
                   label: 'Güvenli günlük tempo',
-                  value: TlFormat.moneyFromKurus(safeDaily.round()),
+                  value: TlFormat.moneyFromLira(safeDaily),
                   detail: daysLeft == 0
                       ? 'Ay bugün kapanıyor'
                       : '$daysLeft gün kaldı',
@@ -1379,8 +1379,7 @@ class _RecurringImpactCard extends StatelessWidget {
             eyebrow: 'Tekrarlayan etki',
             title: 'Aylık düzenli akış',
             trailing: StatusPill(
-              label:
-                  'Net ${TlFormat.moneyFromKurus((income - expense).round())}',
+              label: 'Net ${TlFormat.moneyFromLira(income - expense)}',
               color: income - expense >= 0 ? palette.savings : palette.warning,
             ),
           ),
@@ -1528,7 +1527,7 @@ class _BenchmarksCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        '${TlFormat.percentFromNumber(delta)} (${TlFormat.moneyFromKurus(row.$2.round())})',
+                        '${TlFormat.percentFromNumber(delta)} (${TlFormat.moneyFromLira(row.$2)})',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: delta > 0 ? palette.warning : palette.savings,
                         ),

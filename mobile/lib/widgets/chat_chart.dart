@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/format/tl_format.dart';
 import '../core/theme/app_palette.dart';
 import '../models/chat.dart';
 import 'charts.dart';
@@ -93,15 +94,6 @@ class ChatChartView extends StatelessWidget {
 
   String _total(List<ChartSlice> slices) {
     final total = slices.fold<double>(0, (sum, slice) => sum + slice.value);
-    final text = total.toStringAsFixed(2).replaceAll('.', ',');
-    final parts = text.split(',');
-    final whole = parts[0];
-    final buffer = StringBuffer();
-    for (var i = 0; i < whole.length; i++) {
-      final remaining = whole.length - i;
-      buffer.write(whole[i]);
-      if (remaining > 1 && remaining % 3 == 1) buffer.write('.');
-    }
-    return '$buffer,${parts[1]} ₺';
+    return TlFormat.moneyFromLira(total);
   }
 }

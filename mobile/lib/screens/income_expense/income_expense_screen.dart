@@ -361,10 +361,8 @@ class _IncomeExpenseScreenState extends State<IncomeExpenseScreen> {
         Expanded(
           child: EnvelopeCard(
             label: 'Tekrarlayan net',
-            value: TlFormat.moneyFromKurus(
-              (recurringIncome - recurringExpense).round(),
-            ),
-            detail: 'Gelir ${TlFormat.moneyFromKurus(recurringIncome.round())}',
+            value: TlFormat.moneyFromLira(recurringIncome - recurringExpense),
+            detail: 'Gelir ${TlFormat.moneyFromLira(recurringIncome)}',
             icon: Icons.repeat,
             tone: EnvelopeTone.primary,
           ),
