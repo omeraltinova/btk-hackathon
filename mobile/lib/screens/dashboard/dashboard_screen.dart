@@ -323,6 +323,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 14),
               _SummaryTrends(summary: summary),
               const SizedBox(height: 14),
+              _RecurringImpactCard(subscriptions: _subscriptions),
+              const SizedBox(height: 14),
               _SpendingCard(summary: summary),
               const SizedBox(height: 14),
               _BenchmarksCard(summary: summary),
@@ -1334,6 +1336,99 @@ class _TrendRow extends StatelessWidget {
           color: color,
         ),
       ],
+    );
+  }
+}
+
+class _RecurringImpactCard extends StatelessWidget {
+  const _RecurringImpactCard({required this.subscriptions});
+
+  final List<Subscription> subscriptions;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final active = subscriptions.where((s) => s.isActive).toList();
+    if (active.isEmpty) return const SizedBox.shrink();
+    final income = active
+        .where((s) => s.isIncome)
+        .fold<double>(
+          0,
+          (sum, s) => sum + (double.tryParse(s.monthlyEquivalent) ?? 0),
+        );
+    final expense = active
+        .where((s) => s.isExpense)
+        .fold<double>(
+          0,
+          (sum, s) => sum + (double.tryParse(s.monthlyEquivalent) ?? 0),
+        );
+    final sorted = [...active]
+      ..sort(
+        (a, b) => (double.tryParse(b.monthlyEquivalent) ?? 0).compareTo(
+          double.tryParse(a.monthlyEquivalent) ?? 0,
+        ),
+      );
+    final maxValue = sorted.isEmpty
+        ? 1.0
+        : (double.tryParse(sorted.first.monthlyEquivalent) ?? 1.0);
+    return LedgerSheet(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            eyebrow: 'Tekrarlayan etki',
+            title: 'Aylık düzenli akış',
+            trailing: StatusPill(
+              label:
+                  'Net ${TlFormat.moneyFromKurus((income - expense).round())}',
+              color: income - expense >= 0 ? palette.savings : palette.warning,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...sorted.take(4).map((subscription) {
+            final value = double.tryParse(subscription.monthlyEquivalent) ?? 0;
+            final color = subscription.isIncome
+                ? palette.savings
+                : palette.accent;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 7),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          subscription.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: palette.foreground),
+                        ),
+                      ),
+                      Text(
+                        '${TlFormat.money(subscription.monthlyEquivalent)} / ay',
+                        style: Theme.of(context).textTheme.labelSmall
+                            ?.copyWith(color: color),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  ProgressTrack(
+                    value: maxValue <= 0 ? 0 : value / maxValue,
+                    color: color,
+                    height: 5,
+                  ),
+                ],
+              ),
+            );
+          }),
+          if (sorted.length > 4)
+            Text(
+              '+${sorted.length - 4} tekrarlayan kayıt daha',
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+        ],
+      ),
     );
   }
 }
