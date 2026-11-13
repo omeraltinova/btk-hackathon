@@ -14,6 +14,7 @@ Cüzdan Koçu; aile bütçesi takibi, fişten otomatik işlem çıkarma, çocukl
 - [Özellikler](#özellikler)
 - [Yapay Zeka ve Gemini Kullanımı](#yapay-zeka-ve-gemini-kullanımı)
 - [Teknik Mimari](#teknik-mimari)
+- [Mobil İstemci (Flutter)](#mobil-istemci-flutter)
 - [Gereksinimler](#gereksinimler)
 - [İşletim Sistemine Göre Kurulum](#işletim-sistemine-göre-kurulum)
 - [Docker ile Çalıştırma](#docker-ile-çalıştırma)
@@ -340,6 +341,29 @@ Eski bağlantılar otomatik olarak yeni sayfalara yönlendirilir. Örnekler: `/`
 - `/learn` ekranındaki ders ilerlemesi tarayıcıda tutulur; ders içeriği chat üzerinden başlatılır.
 - Çocuk modunda rozet rafı; ilk işlem, fiş tarama, pozitif bakiye, hedef ilerlemesi, kumbara katkısı ve ders başlatma gibi davranışları görünür kılar.
 - `/account` ekranındaki haftalık e-posta özeti tercihi demo amaçlıdır; gerçek e-posta gönderimi uygulanmaz.
+
+## Mobil İstemci (Flutter)
+
+Web arayüzünün birebir kapsamlı Dart/Flutter sürümü `mobile/` klasöründedir
+(aynı FastAPI backend'ine bağlanır; Android + iOS hedefleri). Ayrıntılar için
+[`mobile/README.md`](mobile/README.md) dosyasına bakın:
+
+- Web'deki tüm yüzeyler mobilde de mevcut: panel, işlemler, gelir/gider,
+  hedefler, zarflar, fiş tarama (kamera/galeri), streaming sohbet (araç izi,
+  grafik, görsel, onay kartları), sohbet geçmişi, sesli koç (STT/TTS),
+  dersler + mini quiz, aile modu + profil geçişi, hesap + koç hafızası +
+  veri dökümü, bildirim merkezi, çocuk lite modu, açık/koyu tema.
+- Tasarım, web'in "sıcak defter" temasından mobil dokunma kalıplarına
+  uyarlandı: alt navigasyon + drawer, 48dp dokunma hedefleri, aynı
+  OKLCH paleti (açık/koyu).
+- Doğrulama: `flutter analyze` (0 sorun), `flutter test` (11/11),
+  `flutter build ios --simulator` derlemesi.
+
+```bash
+cd mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000  # Android emülatör
+```
 
 ## Gereksinimler
 
