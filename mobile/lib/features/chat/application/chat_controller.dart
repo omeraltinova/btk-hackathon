@@ -9,6 +9,7 @@ import 'package:cuzdan_kocu/core/models/json_readers.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_labels.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_state.dart';
 import 'package:cuzdan_kocu/features/chat/application/chat_thread_mapper.dart';
+import 'package:cuzdan_kocu/features/voice/application/voice_session_controller.dart';
 
 export 'package:cuzdan_kocu/features/chat/application/chat_state.dart';
 
@@ -199,6 +200,7 @@ class ChatController extends Notifier<ChatState> {
     );
     _updateBubble(assistantId, (bubble) => bubble.copyWith(approval: approval));
     _addTrace(event.toolName, _awaitingApproval);
+    ref.read(voiceSessionProvider.notifier).onApprovalRequired();
   }
 
   void _appendText(String assistantId, String content) {
