@@ -15,13 +15,14 @@ import 'package:cuzdan_kocu/features/account/presentation/account_profile_form.d
 import 'package:cuzdan_kocu/features/account/presentation/account_summary_card.dart';
 
 /// "Hesap": profile summary, edit form, weekly summary switch, data export, the danger
-/// zone and sign-out. Shows the visible identity (the active child profile, if any).
+/// zone and sign-out. Always the signed-in account, as on the web, even while a child
+/// profile is open, so an edit here can never overwrite the child by mistake.
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authControllerProvider.select((state) => state.identity));
+    final user = ref.watch(authControllerProvider.select((state) => state.user));
     return AppPageScaffold(
       title: 'Hesap',
       eyebrow: 'Hesap ayarları',

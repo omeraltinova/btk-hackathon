@@ -46,7 +46,7 @@ class _AccountProfileFormState extends ConsumerState<AccountProfileForm> {
 
   @override
   Widget build(BuildContext context) {
-    final live = ref.watch(authControllerProvider.select((state) => state.identity)) ?? widget.user;
+    final live = ref.watch(authControllerProvider.select((state) => state.user)) ?? widget.user;
     final error = _error;
     return LedgerSheet(
       padding: const EdgeInsets.fromLTRB(60, 20, 18, 20),
@@ -225,7 +225,7 @@ class _AccountProfileFormState extends ConsumerState<AccountProfileForm> {
       return;
     }
 
-    final isChild = (ref.read(authControllerProvider).identity ?? widget.user).isChild;
+    final isChild = (ref.read(authControllerProvider).user ?? widget.user).isChild;
     final changesPassword = currentPassword.isNotEmpty;
     final input = AccountUpdateInput(
       name: _name.text.trim(),
