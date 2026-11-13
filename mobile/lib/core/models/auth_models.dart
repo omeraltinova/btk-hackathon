@@ -1,3 +1,4 @@
+import '../format/text_case.dart';
 import 'json_readers.dart';
 
 /// `parent`, `child` (family relationship) or `individual`.
@@ -59,7 +60,7 @@ class AuthUser {
     final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
     if (parts.isEmpty) return '?';
     final letters = parts.take(2).map((part) => part.substring(0, 1)).join();
-    return letters.toUpperCase();
+    return upperTr(letters);
   }
 
   JsonMap toJson() => <String, dynamic>{
