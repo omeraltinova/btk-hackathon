@@ -1,23 +1,29 @@
 # Cüzdan Koçu — top-level convenience targets.
 # Use `make help` to discover commands.
 
-.PHONY: help install dev backend frontend lint format type-check test build migrate down clean
+.PHONY: help install dev backend frontend mobile-install mobile-analyze mobile-format mobile-test mobile-run mobile-build-apk lint format type-check test build migrate down clean
 
 help:
 	@echo "Cüzdan Koçu — make targets:"
 	@echo ""
-	@echo "  install        Install backend (uv) and frontend (pnpm) dependencies."
-	@echo "  dev            Start the full stack via docker compose (postgres+minio+backend+frontend)."
-	@echo "  backend        Start only the FastAPI backend on the host (no Docker)."
-	@echo "  frontend       Start only the Next.js dev server on the host (no Docker)."
-	@echo "  migrate        Run alembic upgrade head against the configured DATABASE_URL."
-	@echo "  lint           Lint backend (ruff) and frontend (eslint, prettier)."
-	@echo "  format         Auto-format backend (ruff format) and frontend (prettier)."
-	@echo "  type-check     Run mypy --strict on backend and tsc --noEmit on frontend."
-	@echo "  test           Run backend pytest suite."
-	@echo "  build          Build backend Docker image and frontend production bundle."
-	@echo "  down           Stop docker compose stack and remove containers."
-	@echo "  clean          Remove caches, .next, .venv, node_modules (use with care)."
+	@echo "  install          Install backend (uv) and frontend (pnpm) dependencies."
+	@echo "  dev              Start the full stack via docker compose (postgres+minio+backend+frontend)."
+	@echo "  backend          Start only the FastAPI backend on the host (no Docker)."
+	@echo "  frontend         Start only the Next.js dev server on the host (no Docker)."
+	@echo "  mobile-install   Resolve Flutter dependencies inside mobile/."
+	@echo "  mobile-analyze   Run strict flutter analyze and dart format check on mobile/."
+	@echo "  mobile-format    Format Dart code in mobile/lib and mobile/test."
+	@echo "  mobile-test      Run Flutter unit and widget test suite."
+	@echo "  mobile-run       Launch the Flutter mobile app on the connected simulator/device."
+	@echo "  mobile-build-apk Build a debug Android APK from mobile/."
+	@echo "  migrate          Run alembic upgrade head against the configured DATABASE_URL."
+	@echo "  lint             Lint backend (ruff) and frontend (eslint, prettier)."
+	@echo "  format           Auto-format backend (ruff format) and frontend (prettier)."
+	@echo "  type-check       Run mypy --strict on backend and tsc --noEmit on frontend."
+	@echo "  test             Run backend pytest suite."
+	@echo "  build            Build backend Docker image and frontend production bundle."
+	@echo "  down             Stop docker compose stack and remove containers."
+	@echo "  clean            Remove caches, .next, .venv, node_modules (use with care)."
 
 install:
 	cd backend && uv sync
@@ -31,6 +37,24 @@ backend:
 
 frontend:
 	cd frontend && pnpm dev
+
+mobile-install:
+	cd mobile && flutter pub get
+
+mobile-analyze:
+	cd mobile && flutter analyze && dart format --output=none --set-exit-if-changed lib test
+
+mobile-format:
+	cd mobile && dart format lib test
+
+mobile-test:
+	cd mobile && flutter test
+
+mobile-run:
+	cd mobile && flutter run
+
+mobile-build-apk:
+	cd mobile && flutter build apk --debug
 
 migrate:
 	cd backend && uv run alembic upgrade head
