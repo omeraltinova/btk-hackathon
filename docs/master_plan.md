@@ -533,13 +533,28 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
     rapor görselsiz değil, AI illüstrasyon bölümü atlanarak üretilir. Child ve
     individual kullanıcılar sadece kendi raporunu alır; parent açıkça aile/çocuk
     dahil raporu isterse aile üyeleri rapora katılır.
+29. **Native Mobil Uygulama (Dart & Flutter):** Mevcut Next.js web arayüzü
+    (`frontend/`) ve FastAPI arka ucu (`backend/`) aynen korunarak `mobile/`
+    altında Dart 3 ve Flutter 3 ile native mobil istemci eklenir. Web'deki tüm
+    özellikler (giriş/kayıt, demo hesap seçici, ebeveyn/çocuk/bireysel veri
+    kapsamı, aile profil geçişi, çocuk lite mod `age_status='minor'` ve çocuk
+    rozetleri, tek seferlik ve tekrarlayan gelir/gider yönetimi, kamera/galeri
+    fiş OCR onayı, gelir/gider dönem ve tekrarlayan geçmiş analizleri, akıllı
+    birikim/tasarruf hedefleri ve zarf bütçeleri, Finans Okulu + haftalık quiz +
+    anlık özel ders, SSE canlı sohbet + onay kartları + sohbet içi grafik/görsel +
+    DOCX aylık rapor indirme/paylaşma, mikrofon STT + TTS + Gemini Live / OpenRouter
+    cascade sesli koç, bildirim merkezi + 5 sn geri almalı kapatma, koç hafızası
+    görüntüleyici, ZIP veri dışa aktarma ve hesap silme) mobilde birebir sunulur.
+    Tasarım dili web'deki sıcak ev bütçesi defteri (`ledger-sheet`, `receipt-tape`,
+    `cash-envelope`, `stamp-label`, açık/koyu tema ve çocuk lite mod) estetiğini
+    alt navigasyon, bottom-sheet formlar ve tek el mobil ergonomisine uyarlar.
 
 ### 12.3 Stretch (ÖNCE 1–11 bitmeli)
 
-29. Gelişmiş hedef otomasyonu (otomatik katkı eşleştirme, hedef kilidi)
-30. Tam quiz modu ve kalıcı öğrenme ilerlemesi
-31. Magic link auth (email-only login, parola yok)
-32. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
+30. Gelişmiş hedef otomasyonu (otomatik katkı eşleştirme, hedef kilidi)
+31. Tam quiz modu ve kalıcı öğrenme ilerlemesi
+32. Magic link auth (email-only login, parola yok)
+33. Aylık Koç Raporu PDF renderer'ı (DOCX ile aynı rapor spec'inden üretilir)
 
 ---
 
@@ -547,10 +562,12 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 
 | Katman | Teknoloji | Versiyon |
 |---|---|---|
-| Frontend | Next.js (App Router) | 15.x |
-| UI | Tailwind + shadcn/ui | latest |
-| Charts | Recharts | 2.x |
+| Frontend (Web) | Next.js (App Router) | 15.x |
+| UI (Web) | Tailwind + shadcn/ui | latest |
+| Charts (Web) | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
+| Mobile (iOS / Android) | Flutter + Dart | 3.x |
+| Mobile UI & Charts | Material 3 + Custom Ledger Painters (`Afacad` + `Commissioner`) | |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
 | Backend pkg manager | uv (lockfile commit) | latest |
@@ -559,7 +576,7 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 | Database | PostgreSQL | 16 |
 | ORM | SQLAlchemy 2.0 + Alembic | |
 | Storage | MinIO (S3 uyumlu) | |
-| Auth | FastAPI custom (email + password + JWT). NextAuth.js sadece frontend session taşıyıcı. | |
+| Auth | FastAPI custom (email + password + JWT). Web'de NextAuth.js session taşıyıcı; mobilde doğrudan Bearer JWT. | |
 | Deploy | Coolify on Hetzner VPS | |
 | Cron | Scheduler-ready Python worker + manuel refresh endpoint | Platform cron/APScheduler daha sonra bağlanabilir |
 
@@ -568,28 +585,30 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 ## 14. Mimari
 
 ```
-┌────────────────────────────────────────────────┐
-│ Next.js Frontend (port 3000)                    │
-│  /dashboard  /transactions  /income-expense      │
-│  /goals  /learn  /chat  /family  /account        │
-└──────────────────┬──────────────────────────────┘
-                   │ HTTPS
-┌──────────────────▼──────────────────────────────┐
-│ FastAPI Backend (port 8000)                     │
-│  /api/auth/*  /api/transactions  /api/chat/stream│
-│  /api/receipts/upload  /api/insights  /api/family│
-│  /api/subscriptions                              │
-└──────────┬───────────────────┬──────────────────┘
-           │                   │
-  ┌───────▼─────────┐   ┌─────▼──────────────┐
-  │ LangGraph Agent │   │ Proactive Worker   │
-  │ (in-process)    │   │ (manual/cron-ready)│
-  └───────┬─────────┘   └─────┬──────────────┘
-           └─────────┬─────────┘
-                     │
-   ┌─────────────────▼───────────────────────────┐
-   │ PostgreSQL 16   │ Gemini 2.5 │ MinIO        │
-   └─────────────────┴────────────┴──────────────┘
+┌───────────────────────────┐   ┌───────────────────────────────┐
+│ Next.js Web (port 3000)   │   │ Flutter Mobile (iOS / Android)│
+│  /dashboard /transactions │   │  Panel · İşlemler · Gelir/Gider│
+│  /income-expense /goals   │   │  Hedefler/Zarflar · Dersler    │
+│  /learn /chat /family     │   │  Sohbet/Ses · Aile · Hesap     │
+└─────────────┬─────────────┘   └───────────────┬───────────────┘
+              │ HTTPS / SSE / WS                │ HTTPS / SSE / WS
+              └────────────────┬────────────────┘
+┌──────────────────────────────▼───────────────────────────────┐
+│ FastAPI Backend (port 8000)                                  │
+│  /api/auth/*  /api/transactions  /api/chat/stream            │
+│  /api/receipts/upload  /api/insights  /api/family            │
+│  /api/subscriptions  /api/saving-goals  /api/stt  /api/tts   │
+└──────────────┬───────────────────────────┬───────────────────┘
+               │                           │
+      ┌────────▼────────┐         ┌────────▼───────────┐
+      │ LangGraph Agent │         │ Proactive Worker   │
+      │ (in-process)    │         │ (manual/cron-ready)│
+      └────────┬────────┘         └────────┬───────────┘
+               └─────────────┬─────────────┘
+                             │
+        ┌────────────────────▼───────────────────────────┐
+        │ PostgreSQL 16   │ Gemini / OpenRouter │ MinIO  │
+        └─────────────────┴─────────────────────┴────────┘
 ```
 
 ---
@@ -1001,6 +1020,16 @@ cuzdan-kocu/
 │   │   └── FamilySwitch.tsx
 │   ├── lib/api.ts
 │   └── package.json
+├── mobile/
+│   ├── lib/
+│   │   ├── main.dart
+│   │   ├── app.dart
+│   │   ├── core/                # API, SSE, formatters, session, voice, theme
+│   │   ├── models/              # Typed DTOs matching FastAPI schemas
+│   │   ├── widgets/             # Ledger sheets, receipt tapes, envelopes, charts
+│   │   └── screens/             # Auth, Panel, İşlemler, Gelir/Gider, Hedefler, Dersler, Sohbet, Aile, Hesap
+│   ├── test/
+│   └── pubspec.yaml
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
@@ -1186,8 +1215,13 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 16 Kasım 2026
+**v0.40 değişiklikleri:** Mevcut Next.js web ön yüzü (`frontend/`) ve FastAPI arka ucu
+(`backend/`) korunarak `mobile/` dizininde Dart ve Flutter tabanlı native mobil uygulama
+kapsama eklendi (§12.2.29, §13, §14, §19). Mobil istemci doğrudan FastAPI Bearer JWT,
+SSE sohbet akışı ve ses servisleriyle konuşur; web'deki tüm özellik setini ev bütçesi
+defteri tasarım dilinin mobil uyarlamasıyla birebir sunar.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile

@@ -177,6 +177,22 @@ pnpm dev
 
 Frontend dev server save sonrası otomatik yenilenir. Browser çağrıları `NEXT_PUBLIC_API_URL` kullanır. NextAuth credential login server-side çalışır; host modunda `http://localhost:8000` kullanır, Docker Compose içinde `NEXT_PRIVATE_API_URL=http://backend:8000` verilir.
 
+### 4d. Flutter Mobil Uygulamayı (`mobile/`) Çalıştırın
+
+Mevcut web (`frontend/`) ve backend (`backend/`) bileşenleri korunarak tüm web özelliklerini kapsayan native Flutter mobil uygulaması `mobile/` klasöründedir (Flutter 3.47+ / Dart 3.13+).
+
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+- **iOS Simülatör / macOS:** Varsayılan olarak `http://localhost:8000` adresindeki FastAPI servisine bağlanır.
+- **Android Emülatör:** Varsayılan olarak `http://10.0.2.2:8000` adresini kullanır ve yerel MinIO görsel URL'lerini otomatik olarak emülatör host adresine uyarlar.
+- **Fiziksel Telefon (LAN):** Giriş veya Hesap ekranındaki **Sunucu bağlantısı** penceresinden bilgisayarınızın yerel IP adresini (`http://192.168.x.x:8000`) girebilir ya da `--dart-define=API_URL=http://192.168.x.x:8000` parametresiyle başlatabilirsiniz.
+
 ## 5. Make Komutları
 
 Repo kökünden:

@@ -293,7 +293,8 @@ OpenRouter yolu kullanıldığında varsayılan modeller:
 
 | Katman | Teknolojiler |
 |---|---|
-| Frontend | Next.js 15 App Router, React 19, TypeScript, Tailwind, shadcn/ui primitives, Recharts, NextAuth |
+| Frontend (Web) | Next.js 15 App Router, React 19, TypeScript, Tailwind, shadcn/ui primitives, Recharts, NextAuth |
+| Mobil (Native) | Flutter 3.47+ & Dart 3.13+ (`mobile/`), Material 3 özel Ev Defteri + KidLite (`Mini Cüzdan`) tasarım sistemi |
 | Backend | FastAPI, Python 3.12, SQLAlchemy 2, Alembic, Pydantic |
 | Agent | LangGraph, LangChain Gemini, LangChain OpenAI-compatible OpenRouter |
 | Veritabanı | PostgreSQL 16, `pgcrypto`, `NUMERIC(12,2)`, `TIMESTAMPTZ` |
@@ -553,6 +554,21 @@ http://localhost:3000
 ```
 
 Docker ağı içinde backend `postgres` ve `minio` servis adlarına bağlanır. Host üzerinde çalışırken `DATABASE_URL` için `localhost`, MinIO için `MINIO_ENDPOINT=localhost:9000` kullanılmalıdır.
+
+### Flutter Mobil Uygulama (`mobile/`)
+
+Web (`frontend/`) ve FastAPI (`backend/`) bileşenlerinin yanında tüm ürün akışlarını mobil ekranlara taşıyan Dart/Flutter istemcisi `mobile/` klasöründedir:
+
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+- Varsayılan backend adresi iOS Simülatör/macOS üzerinde `http://localhost:8000`, Android Emülatör üzerinde `http://10.0.2.2:8000` olarak seçilir; uygulama içi **Sunucu bağlantısı** penceresinden yerel ağ (LAN) adresi de tanımlanabilir.
+- Ev Defteri estetiği (çizgili defter kağıdı, tırtıklı fiş kartları, zarf kartları, mühür etiketler) ve `age_status == 'minor'` profillerde otomatik devreye giren **Mini Cüzdan** (KidLite) teması mobil ergonomiye uyarlanmıştır.
 
 ## Make Komutları
 
