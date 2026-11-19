@@ -547,10 +547,12 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 
 | Katman | Teknoloji | Versiyon |
 |---|---|---|
-| Frontend | Next.js (App Router) | 15.x |
-| UI | Tailwind + shadcn/ui | latest |
-| Charts | Recharts | 2.x |
+| Frontend (Web) | Next.js (App Router) | 15.x |
+| UI (Web) | Tailwind + shadcn/ui | latest |
+| Charts (Web) | Recharts | 2.x |
 | Frontend pkg manager | pnpm | latest |
+| Mobile (iOS/Android) | Flutter + Dart (`mobile/`) | Flutter 3.47+ / Dart 3.13+ |
+| UI & Charts (Mobile) | Material 3 özelleştirilmiş defter/fiş/zarf bileşenleri + özel `CustomPainter` grafikler | |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
 | Backend pkg manager | uv (lockfile commit) | latest |
@@ -568,13 +570,14 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 ## 14. Mimari
 
 ```
-┌────────────────────────────────────────────────┐
-│ Next.js Frontend (port 3000)                    │
-│  /dashboard  /transactions  /income-expense      │
-│  /goals  /learn  /chat  /family  /account        │
-└──────────────────┬──────────────────────────────┘
-                   │ HTTPS
-┌──────────────────▼──────────────────────────────┐
+┌────────────────────────────────────────────────┐  ┌────────────────────────────────────────────┐
+│ Next.js Web Frontend (`frontend/`, port 3000)  │  │ Flutter Mobile Client (`mobile/`, iOS/Android)│
+│  /dashboard  /transactions  /income-expense     │  │  Aynı tüm ekranlar, mobil defter/fiş UX     │
+│  /goals  /learn  /chat  /family  /account       │  │  ve Çocuk Lite Modu / Sesli Koç / Fiş OCR   │
+└──────────────────┬─────────────────────────────┘  └──────────────────────┬─────────────────────┘
+                   │ HTTPS                                                │ HTTP(S) + SSE + WS
+                   └──────────────────────────┬───────────────────────────┘
+┌─────────────────────────────────────────────▼───┐
 │ FastAPI Backend (port 8000)                     │
 │  /api/auth/*  /api/transactions  /api/chat/stream│
 │  /api/receipts/upload  /api/insights  /api/family│
@@ -1186,8 +1189,15 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 13 Kasım 2026
+**v0.40 değişiklikleri:** Mevcut `frontend/` (Next.js) web istemcisi ve `backend/`
+(FastAPI) korunarak, aynı tüm ürün özelliklerini sunan ve dokunsal defter / fiş
+şeridi / zarf tasarım dilini telefon ekranlarına uyarlayan Dart & Flutter mobil
+uygulaması (`mobile/`) kapsamına eklendi. Tüm güvenlik sınırları (İK-1..İK-18),
+Aile / Çocuk Lite Modu (`age_status == "minor"`), Fiş OCR, Akıllı Hedef/Zarf
+yönetimi, Finans Okulu ve Çift Yollu Sesli Koç (Gemini Live WS + OpenRouter/STT-TTS
+cascade) mobil istemcide birebir desteklenir.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile
