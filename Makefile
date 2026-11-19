@@ -1,7 +1,7 @@
 # Cüzdan Koçu — top-level convenience targets.
 # Use `make help` to discover commands.
 
-.PHONY: help install dev backend frontend lint format type-check test build migrate down clean
+.PHONY: help install dev backend frontend lint format type-check test build migrate down clean mobile-install mobile-lint mobile-analyze mobile-test mobile-run
 
 help:
 	@echo "Cüzdan Koçu — make targets:"
@@ -18,10 +18,31 @@ help:
 	@echo "  build          Build backend Docker image and frontend production bundle."
 	@echo "  down           Stop docker compose stack and remove containers."
 	@echo "  clean          Remove caches, .next, .venv, node_modules (use with care)."
+	@echo ""
+	@echo "Mobile (Flutter):"
+	@echo "  mobile-install Fetch Flutter dependencies (pub get)."
+	@echo "  mobile-lint    Run flutter analyze on the mobile app."
+	@echo "  mobile-analyze Alias of mobile-lint."
+	@echo "  mobile-test    Run flutter test on the mobile app."
+	@echo "  mobile-run     flutter run on a connected device/emulator."
 
 install:
 	cd backend && uv sync
 	cd frontend && pnpm install
+
+mobile-install:
+	cd mobile && flutter pub get
+
+mobile-lint:
+	cd mobile && flutter analyze
+
+mobile-analyze: mobile-lint
+
+mobile-test:
+	cd mobile && flutter test
+
+mobile-run:
+	cd mobile && flutter run
 
 dev:
 	docker compose up --build
