@@ -4,8 +4,8 @@ Bu doküman, web uygulamasının yanında yaşayan Dart/Flutter mobil istemcisin
 anlatır. Web (Next.js) **korunmuştur**; mobil uygulama aynı FastAPI backend'ine
 bağlanır ve aynı kapsam kurallarını (İK-4..İK-8) kullanır.
 
-- **Branch:** `mobile-deepseek-v4.1-flash-opencode`
-- **Worktree:** `../btk-hackathon-mobile`
+- **Branch:** `mobile-gpt-6-luna`
+- **Worktree:** `../btk-hackathon-mobile-gpt-6-luna`
 - **Kod:** `mobile/`
 - **Flutter:** 3.47.5 · **Dart:** 3.13.4
 - **Hedef platformlar:** iOS + Android (web istemci ayrı Next.js uygulamasıdır)
