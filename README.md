@@ -294,12 +294,13 @@ OpenRouter yolu kullanıldığında varsayılan modeller:
 | Katman | Teknolojiler |
 |---|---|
 | Frontend | Next.js 15 App Router, React 19, TypeScript, Tailwind, shadcn/ui primitives, Recharts, NextAuth |
+| Mobil | Flutter 3.47 (Dart), Riverpod, go_router, fl_chart, image_picker, record/just_audio (sesli koç) |
 | Backend | FastAPI, Python 3.12, SQLAlchemy 2, Alembic, Pydantic |
 | Agent | LangGraph, LangChain Gemini, LangChain OpenAI-compatible OpenRouter |
 | Veritabanı | PostgreSQL 16, `pgcrypto`, `NUMERIC(12,2)`, `TIMESTAMPTZ` |
 | Object storage | MinIO S3-compatible buckets: receipts, illustrations, reports |
-| Ses | MediaRecorder, Web Speech yedeği, Gemini Live WebSocket, sağlayıcı destekli STT/TTS |
-| Paket yöneticileri | Backend `uv`, frontend `pnpm@11.0.9` |
+| Ses | MediaRecorder, Web Speech yedeği, Gemini Live WebSocket, sağlayıcı destekli STT/TTS; mobil tarafta `/api/stt` + `/api/tts` kaskad zinciri |
+| Paket yöneticileri | Backend `uv`, frontend `pnpm@11.0.9`, mobil `flutter pub` |
 | Deploy | Docker Compose, Coolify/Hetzner uyumlu production override |
 
 ### Servisler
