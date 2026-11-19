@@ -547,9 +547,10 @@ Bu kurallar `SYSTEM_PROMPT` ve tool tasarımında somutlanır.
 
 | Katman | Teknoloji | Versiyon |
 |---|---|---|
-| Frontend | Next.js (App Router) | 15.x |
-| UI | Tailwind + shadcn/ui | latest |
-| Charts | Recharts | 2.x |
+| Web Frontend | Next.js (App Router) | 15.x |
+| Mobile Frontend | Flutter + Dart (iOS, Android, macOS, Web) | Flutter 3.47+ / Dart 3.13+ |
+| UI (Web / Mobile) | Tailwind + shadcn/ui (Web) · Custom Ledger Design System + Material 3 (Mobile) | latest |
+| Charts (Web / Mobile) | Recharts 2.x (Web) · fl_chart (Mobile) | latest |
 | Frontend pkg manager | pnpm | latest |
 | Backend | FastAPI | 0.115+ |
 | Python | 3.12 | |
@@ -1186,8 +1187,9 @@ Coding agent (Claude Code/Cursor/Aider) ile çalışırken:
 
 ---
 
-**Doküman versiyonu:** 0.39
-**Son güncelleme:** 18 Mayıs 2026
+**Doküman versiyonu:** 0.40
+**Son güncelleme:** 19 Kasım 2026
+**v0.40 değişiklikleri:** Mevcut `frontend/` (Next.js) web istemcisi tamamen korunarak `mobile/` dizininde Dart + Flutter tabanlı mobil uygulama eklendi. Mobil istemci tüm mevcut FastAPI endpoint'lerini (auth, işlem/tekrar/fiş OCR, gelir/gider analizi, akıllı hedefler ve zarflar, Finans Okulu + haftalık quiz, SSE koç sohbeti + onay kartları + sohbet içi grafikler + DOCX aylık rapor + sohbet geçmişi, sesli koç STT/TTS/Gemini Live/Cascade, aile modu + profil geçişi + çocuk lite modu, bildirim merkezi, hesap ayarları + koç hafızası + ZIP dışa aktarma) aynı veri kapsamı ve gizlilik kurallarıyla (İK-1..İK-18) uygular ve hane bütçe defteri (ledger/receipt/envelope) tasarım dilini mobil ergonomiye uyarlar.
 **v0.39 değişiklikleri:** OpenRouter sesli sohbet yolu tek turluk buton davranışından
 kalıcı oturum paneline genişletildi. Panel açıkken frontend konuşma/sessizlik
 algısıyla kullanıcı turunu otomatik kaydeder, bırakınca gönderir, yanıtı TTS ile

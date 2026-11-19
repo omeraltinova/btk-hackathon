@@ -293,7 +293,8 @@ OpenRouter yolu kullanıldığında varsayılan modeller:
 
 | Katman | Teknolojiler |
 |---|---|
-| Frontend | Next.js 15 App Router, React 19, TypeScript, Tailwind, shadcn/ui primitives, Recharts, NextAuth |
+| Frontend (Web) | Next.js 15 App Router, React 19, TypeScript, Tailwind, shadcn/ui primitives, Recharts, NextAuth |
+| Mobile (Dart/Flutter) | Flutter 3 / Dart 3, Riverpod, GoRouter, fl_chart, Google Fonts (Commissioner + Afacad), native camera/voice/share |
 | Backend | FastAPI, Python 3.12, SQLAlchemy 2, Alembic, Pydantic |
 | Agent | LangGraph, LangChain Gemini, LangChain OpenAI-compatible OpenRouter |
 | Veritabanı | PostgreSQL 16, `pgcrypto`, `NUMERIC(12,2)`, `TIMESTAMPTZ` |
@@ -551,6 +552,16 @@ pnpm dev
 ```text
 http://localhost:3000
 ```
+
+5. (İsteğe bağlı) Flutter mobil uygulamasını başlatın (`frontend/` web uygulaması korunarak `mobile/` dizininde yer alır):
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+Varsayılan sunucu adresi Android emülatörde `http://10.0.2.2:8000`, iOS/macOS/Web üzerinde `http://localhost:8000` olarak ayarlıdır. Fiziksel cihazda `--dart-define=API_URL=http://<LAN_IP>:8000` verebilir veya uygulama içindeki giriş / `/account` ekranındaki **Sunucu adresi** ayarından değiştirebilirsiniz.
 
 Docker ağı içinde backend `postgres` ve `minio` servis adlarına bağlanır. Host üzerinde çalışırken `DATABASE_URL` için `localhost`, MinIO için `MINIO_ENDPOINT=localhost:9000` kullanılmalıdır.
 
