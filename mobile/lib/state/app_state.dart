@@ -133,9 +133,10 @@ class AppState extends ChangeNotifier {
       );
 
   Future<void> refreshUser() async {
+    // Default useActiveProfile: true — the effective identity (active child
+    // profile when present) is what /api/auth/me must return.
     final user = await api.requestJson<AuthUser>(
       '/api/auth/me',
-      useActiveProfile: _activeProfile == null,
       fromJson: (j) => AuthUser.fromJson(Map<String, dynamic>.from(j)),
     );
     if (_activeProfile != null) {
@@ -157,7 +158,6 @@ class AppState extends ChangeNotifier {
       '/api/auth/me',
       method: 'PATCH',
       body: payload,
-      useActiveProfile: _activeProfile == null,
       fromJson: (j) => AuthUser.fromJson(Map<String, dynamic>.from(j)),
     );
     if (_activeProfile != null) {

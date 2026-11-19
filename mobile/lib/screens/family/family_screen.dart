@@ -63,8 +63,6 @@ class _FamilyScreenState extends State<FamilyScreen> {
 
   Future<void> _addChild() async {
     final name = TextEditingController();
-    final email = TextEditingController();
-    final password = TextEditingController();
     final birth = TextEditingController();
     final created = await showModalBottomSheet<bool>(
       context: context,
@@ -87,23 +85,25 @@ class _FamilyScreenState extends State<FamilyScreen> {
                 decoration: const InputDecoration(labelText: 'İsim')),
             const SizedBox(height: 10),
             TextField(
-                controller: email,
-                decoration:
-                    const InputDecoration(labelText: 'E-posta')),
-            const SizedBox(height: 10),
-            TextField(
-                controller: password,
-                obscureText: true,
-                decoration: const InputDecoration(
-                    labelText: 'Şifre (en az 8 karakter)')),
-            const SizedBox(height: 10),
-            TextField(
                 controller: birth,
                 decoration: const InputDecoration(
                     labelText: 'Doğum tarihi (YYYY-AA-GG)')),
             const SizedBox(height: 14),
             FilledButton(
               onPressed: () async {
+                // ChildCreate: {name, birth_date} — the backend generates the
+                // child's email itself and minors have no password.
+                final birthDate = DateTime.tryParse(birth.text.trim());
+                if (name.text.trim().length < 2 || birthDate == null) {
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'İsim (en az 2 harf) ve doğum tarihi '
+                          '(YYYY-AA-GG) gerekli.'),
+                    ),
+                  );
+                  return;
+                }
                 try {
                   await ctx.read<AppState>().api.requestJson<void>(
                     '/api/family/children',
@@ -111,10 +111,10 @@ class _FamilyScreenState extends State<FamilyScreen> {
                     useActiveProfile: false,
                     body: {
                       'name': name.text.trim(),
-                      'email': email.text.trim(),
-                      'password': password.text,
-                      if (birth.text.isNotEmpty)
-                        'birth_date': birth.text.trim(),
+                      'birth_date':
+                          '${birthDate.year}-'
+                          '${birthDate.month.toString().padLeft(2, '0')}-'
+                          '${birthDate.day.toString().padLeft(2, '0')}',
                     },
                     fromJson: (_) {},
                   );
@@ -216,6 +216,20 @@ class _FamilyScreenState extends State<FamilyScreen> {
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: () async {
+                  final birthDate = birth.text.trim().isEmpty
+                      ? null
+                      : DateTime.tryParse(birth.text.trim());
+                  if (name.text.trim().length < 2 ||
+                      (birth.text.trim().isNotEmpty && birthDate == null)) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                            'İsim (en az 2 harf) gir; tarih varsa '
+                            'YYYY-AA-GG biçiminde olmalı.'),
+                      ),
+                    );
+                    return;
+                  }
                   try {
                     await ctx.read<AppState>().api.requestJson<void>(
                       '/api/family/children/${m.id}',
@@ -223,8 +237,11 @@ class _FamilyScreenState extends State<FamilyScreen> {
                       useActiveProfile: false,
                       body: {
                         'name': name.text.trim(),
-                        if (birth.text.isNotEmpty)
-                          'birth_date': birth.text.trim(),
+                        if (birthDate != null)
+                          'birth_date':
+                              '${birthDate.year}-'
+                              '${birthDate.month.toString().padLeft(2, '0')}-'
+                              '${birthDate.day.toString().padLeft(2, '0')}',
                         'finance_level': level,
                       },
                       fromJson: (_) {},

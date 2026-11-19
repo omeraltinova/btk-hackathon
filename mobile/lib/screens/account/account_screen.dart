@@ -33,7 +33,12 @@ class _AccountScreenState extends State<AccountScreen> {
     super.initState();
     final user = context.read<AppState>().effectiveUser;
     _name = TextEditingController(text: user?.name ?? '');
-    _financeLevel = user?.financeLevel ?? 'beginner';
+    // AccountUpdateRequest only accepts beginner/intermediate/advanced —
+    // same coercion the web applies to 'child' profiles.
+    final level = user?.financeLevel;
+    _financeLevel = (level == null || level == 'child')
+        ? 'beginner'
+        : level;
     // Same client-side pref as the web's
     // `cuzdan-kocu.email-summary.enabled` — no backend field.
     SessionStore.readWeeklyEmailSummary()
@@ -179,8 +184,6 @@ class _AccountScreenState extends State<AccountScreen> {
                         value: 'intermediate', child: Text('Orta')),
                     DropdownMenuItem(
                         value: 'advanced', child: Text('İleri')),
-                    DropdownMenuItem(
-                        value: 'child', child: Text('Çocuk')),
                   ],
                   onChanged: (v) =>
                       setState(() => _financeLevel = v ?? 'beginner'),

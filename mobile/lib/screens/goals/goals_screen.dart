@@ -430,13 +430,35 @@ class _GoalFormSheetState extends State<GoalFormSheet> {
   final _monthly = TextEditingController();
   String _type = 'accumulation';
   String? _categoryId;
+  DateTime? _targetDate;
   bool _saving = false;
   String? _error;
 
   Future<void> _save() async {
+    final target = double.tryParse(_target.text.replaceAll(',', '.'));
     if (_title.text.trim().isEmpty) {
       setState(() => _error = 'Hedef başlığı gir.');
       return;
+    }
+    if (_type == 'accumulation') {
+      if (target == null || target <= 0) {
+        setState(() => _error = 'Geçerli bir hedef tutar gir.');
+        return;
+      }
+      if (_targetDate == null) {
+        setState(() => _error = 'Birikim hedefi için hedef tarihi seç.');
+        return;
+      }
+    } else {
+      if (_categoryId == null) {
+        setState(() => _error = 'Kategori seç.');
+        return;
+      }
+      if (target == null || target < 1 || target > 50) {
+        setState(
+            () => _error = 'Azaltma oranı %1 ile %50 arasında olmalı.');
+        return;
+      }
     }
     setState(() {
       _saving = true;
@@ -449,14 +471,17 @@ class _GoalFormSheetState extends State<GoalFormSheet> {
         body: {
           'title': _title.text.trim(),
           'goal_type': _type,
-          if (_type == 'accumulation')
+          if (_type == 'accumulation') ...{
             'target_amount': _target.text.replaceAll(',', '.'),
+            'target_date': _dateKey(_targetDate!),
+            if (_monthly.text.isNotEmpty)
+              'monthly_contribution': _monthly.text.replaceAll(',', '.'),
+          },
           if (_type == 'expense_reduction') ...{
             'category_id': _categoryId,
-            'target_spending_amount': _target.text.replaceAll(',', '.'),
+            'target_reduction_percent':
+                _target.text.replaceAll(',', '.'),
           },
-          if (_monthly.text.isNotEmpty)
-            'monthly_contribution': _monthly.text.replaceAll(',', '.'),
         },
         fromJson: (_) {},
       );
@@ -467,6 +492,10 @@ class _GoalFormSheetState extends State<GoalFormSheet> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  static String _dateKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -524,17 +553,44 @@ class _GoalFormSheetState extends State<GoalFormSheet> {
               decoration: InputDecoration(
                 labelText: _type == 'accumulation'
                     ? 'Hedef tutar (₺)'
-                    : 'Aylık harcama limiti (₺)',
+                    : 'Azaltma oranı (%)',
               ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _monthly,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                  labelText: 'Aylık katkı (₺, isteğe bağlı)'),
-            ),
+            if (_type == 'accumulation') ...[
+              const SizedBox(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Hedef tarihi'),
+                subtitle: Text(
+                  _targetDate == null
+                      ? 'Seçilmedi'
+                      : '${_targetDate!.day.toString().padLeft(2, '0')}.'
+                          '${_targetDate!.month.toString().padLeft(2, '0')}.'
+                          '${_targetDate!.year}',
+                ),
+                trailing: const Icon(Icons.calendar_today_outlined),
+                onTap: () async {
+                  final now = DateTime.now();
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: now.add(const Duration(days: 180)),
+                    firstDate: now,
+                    lastDate: now.add(const Duration(days: 3650)),
+                    locale: const Locale('tr', 'TR'),
+                  );
+                  if (picked != null) {
+                    setState(() => _targetDate = picked);
+                  }
+                },
+              ),
+              TextField(
+                controller: _monthly,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                    labelText: 'Aylık katkı (₺, isteğe bağlı)'),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 8),
               Text(_error!, style: TextStyle(color: palette.destructive)),
@@ -572,7 +628,7 @@ class EnvelopeFormSheet extends StatefulWidget {
 }
 
 class _EnvelopeFormSheetState extends State<EnvelopeFormSheet> {
-  String? _slug;
+  String? _name;
   final _budget = TextEditingController();
   bool _saving = false;
   String? _error;
@@ -580,12 +636,11 @@ class _EnvelopeFormSheetState extends State<EnvelopeFormSheet> {
   @override
   void initState() {
     super.initState();
-    _slug = widget.existing?.slug;
     _budget.text = widget.existing?.budget ?? '';
   }
 
   Future<void> _save() async {
-    if (_slug == null) {
+    if (widget.existing == null && _name == null) {
       setState(() => _error = 'Kategori seç.');
       return;
     }
@@ -597,17 +652,19 @@ class _EnvelopeFormSheetState extends State<EnvelopeFormSheet> {
       final api = context.read<AppState>().api;
       if (widget.existing != null) {
         await api.requestJson<void>(
-          '/api/categories/envelopes/$_slug',
+          '/api/categories/envelopes/${widget.existing!.slug}',
           method: 'PATCH',
           body: {'budget_monthly': _budget.text.replaceAll(',', '.')},
           fromJson: (_) {},
         );
       } else {
+        // EnvelopeCreate takes the category/envelope *name* — the backend
+        // resolves it to the built-in slug or creates a custom envelope.
         await api.requestJson<void>(
           '/api/categories/envelopes',
           method: 'POST',
           body: {
-            'slug': _slug,
+            'name': _name,
             'budget_monthly': _budget.text.replaceAll(',', '.'),
           },
           fromJson: (_) {},
@@ -653,19 +710,20 @@ class _EnvelopeFormSheetState extends State<EnvelopeFormSheet> {
           const SizedBox(height: 12),
           if (widget.existing == null)
             DropdownButtonFormField<String>(
-              initialValue: _slug,
+              initialValue: _name,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Kategori'),
+              // Names deduped — the backend resolves the envelope by name.
               items: [
-                for (final c in widget.categories)
+                for (final c in {
+                  for (final cat in widget.categories) cat.name: cat
+                }.values)
                   DropdownMenuItem(
-                    value: c.name
-                        .toLowerCase()
-                        .replaceAll(' ', '_'),
+                    value: c.name,
                     child: Text('${c.icon ?? ''} ${c.name}'.trim()),
                   ),
               ],
-              onChanged: (v) => setState(() => _slug = v),
+              onChanged: (v) => setState(() => _name = v),
             )
           else
             Text(widget.existing!.label,

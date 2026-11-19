@@ -122,8 +122,20 @@ class ApiClient {
     if (response.statusCode == 204 || response.bodyBytes.isEmpty) {
       return parse(null);
     }
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-    return parse(decoded);
+    // Body decode/parse failures surface as ApiError so screens' existing
+    // `on ApiError` error UI handles them instead of hanging on an
+    // unhandled TypeError/FormatException.
+    try {
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      return parse(decoded);
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError(
+        response.statusCode,
+        'Sunucudan beklenmeyen bir yanıt geldi, tekrar dener misin?',
+      );
+    }
   }
 
   /// Convenience wrapper producing decoded JSON without a custom parser.
@@ -178,7 +190,16 @@ class ApiClient {
     }
     final response = await http.Response.fromStream(streamed);
     if (!response.ok) throw _errorFrom(response);
-    return parse(jsonDecode(utf8.decode(response.bodyBytes)));
+    try {
+      return parse(jsonDecode(utf8.decode(response.bodyBytes)));
+    } on ApiError {
+      rethrow;
+    } catch (_) {
+      throw ApiError(
+        response.statusCode,
+        'Sunucudan beklenmeyen bir yanıt geldi, tekrar dener misin?',
+      );
+    }
   }
 
   /// Binary download (export ZIP, DOCX report, TTS audio). Pass [body] to

@@ -47,8 +47,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             TransactionSummary.fromJson(Map<String, dynamic>.from(j)),
       );
       final recent = await api.requestJson(
-        '/api/transactions?page_size=5',
-        fromJson: (j) => ((j as Map)['items'] as List)
+        '/api/transactions?limit=5',
+        fromJson: (j) => (j as List)
             .map((e) => Transaction.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
       );

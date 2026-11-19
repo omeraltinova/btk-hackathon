@@ -38,8 +38,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     try {
       final api = context.read<AppState>().api;
       final txs = await api.requestJson(
-        '/api/transactions?page_size=100',
-        fromJson: (j) => ((j as Map)['items'] as List)
+        '/api/transactions?limit=100',
+        fromJson: (j) => (j as List)
             .map((e) => Transaction.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
       );
@@ -453,11 +453,6 @@ class _TransactionEntrySheetState extends State<TransactionEntrySheet> {
           _merchant.text.trim().isEmpty ? null : _merchant.text.trim(),
       'category_id': _categoryId,
       'occurred_at': _occurredAt.toIso8601String(),
-      if (_recurring) ...{
-        'is_recurring': true,
-        'recurrence_interval': _interval,
-        'recurrence_unit': _unit,
-      },
     };
     try {
       final api = context.read<AppState>().api;
@@ -465,7 +460,7 @@ class _TransactionEntrySheetState extends State<TransactionEntrySheet> {
         await api.requestJson<void>(
           '/api/transactions/${widget.existing!.id}',
           method: 'PATCH',
-          body: body..remove('is_recurring'),
+          body: body,
           fromJson: (_) {},
         );
       } else {
@@ -475,6 +470,18 @@ class _TransactionEntrySheetState extends State<TransactionEntrySheet> {
           body: body,
           fromJson: (_) {},
         );
+        // Recurrence lives in /api/subscriptions — the materializer writes
+        // future occurrences as transactions when they come due. The entry
+        // just saved covers the first occurrence, so billing starts at the
+        // next period (same flow as the web's recurring entry mode).
+        if (_recurring) {
+          await api.requestJson<void>(
+            '/api/subscriptions',
+            method: 'POST',
+            body: _subscriptionBody(),
+            fromJson: (_) {},
+          );
+        }
       }
       if (mounted) Navigator.pop(context, true);
     } on ApiError catch (e) {
@@ -483,6 +490,61 @@ class _TransactionEntrySheetState extends State<TransactionEntrySheet> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  /// POST /api/subscriptions payload for a recurring entry.
+  Map<String, dynamic> _subscriptionBody() {
+    final merchant = _merchant.text.trim();
+    final description = _description.text.trim();
+    final cycle = switch ((_interval, _unit)) {
+      (1, 'week') => 'weekly',
+      (1, 'month') => 'monthly',
+      (1, 'year') => 'yearly',
+      _ => 'custom',
+    };
+    return {
+      'name': merchant.isNotEmpty
+          ? merchant
+          : description.isNotEmpty
+              ? description
+              : 'Tekrarlayan işlem',
+      'merchant': merchant.isEmpty ? null : merchant,
+      'amount': _amount.text.replaceAll(',', '.').trim(),
+      'type': _type,
+      'billing_cycle': cycle,
+      'recurrence_interval': cycle == 'custom' ? _interval : null,
+      'recurrence_unit': cycle == 'custom' ? _unit : null,
+      'next_billing_date': _dateKey(_nextBillingDate()),
+      'category_id': _categoryId,
+      'is_active': true,
+    };
+  }
+
+  DateTime _nextBillingDate() {
+    switch (_unit) {
+      case 'day':
+        return _occurredAt.add(Duration(days: _interval));
+      case 'week':
+        return _occurredAt.add(Duration(days: 7 * _interval));
+      case 'year':
+        return _addMonths(_occurredAt, 12 * _interval);
+      default:
+        return _addMonths(_occurredAt, _interval);
+    }
+  }
+
+  /// Month arithmetic with day clamping, same rule as the backend's
+  /// `add_months` (e.g. Jan 31 + 1 month → Feb 28/29).
+  static DateTime _addMonths(DateTime from, int months) {
+    final monthIndex = from.month - 1 + months;
+    final year = from.year + monthIndex ~/ 12;
+    final month = monthIndex % 12 + 1;
+    final lastDay = DateTime(year, month + 1, 0).day;
+    return DateTime(year, month, from.day > lastDay ? lastDay : from.day);
+  }
+
+  static String _dateKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -730,6 +792,7 @@ class _ReceiptConfirmSheetState extends State<ReceiptConfirmSheet> {
               'occurred_at': widget.candidate.occurredAt,
               'source': 'receipt_ocr',
               'receipt_image_url': widget.candidate.receiptImageUrl,
+              'raw_ocr_data': widget.candidate.rawOcrData,
             },
             fromJson: (_) {},
           );
