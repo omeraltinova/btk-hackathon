@@ -1,7 +1,7 @@
 # Cüzdan Koçu — top-level convenience targets.
 # Use `make help` to discover commands.
 
-.PHONY: help install dev backend frontend lint format type-check test build migrate down clean
+.PHONY: help install dev backend frontend mobile-install mobile-analyze mobile-test mobile-run lint format type-check test build migrate down clean
 
 help:
 	@echo "Cüzdan Koçu — make targets:"
@@ -10,6 +10,10 @@ help:
 	@echo "  dev            Start the full stack via docker compose (postgres+minio+backend+frontend)."
 	@echo "  backend        Start only the FastAPI backend on the host (no Docker)."
 	@echo "  frontend       Start only the Next.js dev server on the host (no Docker)."
+	@echo "  mobile-install Fetch Flutter dependencies in mobile/."
+	@echo "  mobile-analyze Run flutter analyze in mobile/."
+	@echo "  mobile-test    Run flutter test in mobile/."
+	@echo "  mobile-run     Launch the Flutter app in mobile/."
 	@echo "  migrate        Run alembic upgrade head against the configured DATABASE_URL."
 	@echo "  lint           Lint backend (ruff) and frontend (eslint, prettier)."
 	@echo "  format         Auto-format backend (ruff format) and frontend (prettier)."
@@ -31,6 +35,18 @@ backend:
 
 frontend:
 	cd frontend && pnpm dev
+
+mobile-install:
+	cd mobile && flutter pub get
+
+mobile-analyze:
+	cd mobile && flutter analyze
+
+mobile-test:
+	cd mobile && flutter test
+
+mobile-run:
+	cd mobile && flutter run
 
 migrate:
 	cd backend && uv run alembic upgrade head
